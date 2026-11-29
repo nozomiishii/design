@@ -22,7 +22,7 @@
     "@terrazzo/cli": "2.10.0",
     "@terrazzo/plugin-css": "2.10.0",
     "@terrazzo/plugin-tailwind": "2.10.0",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.10",
     "@vitest/coverage-v8": "5.1.2",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
