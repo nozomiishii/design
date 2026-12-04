@@ -19,7 +19,7 @@
 ## 基礎項目
 
 - 基礎項目はセクションに分けず、サイドバーの一番上のルート層に置く
-- ルート層の並びは README / Typography / Color / Icon / Shader の順にする
+- ルート層の並びは README / Typography / Icon / Color / Shader の順にする
 - Icon / Color / Typography は全プロジェクトに置く
 - Shader は、プロジェクトに Shader 素材がある場合のみルート層に置く
 
