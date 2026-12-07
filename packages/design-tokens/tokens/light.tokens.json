@@ -20,5 +20,196 @@
         "hex": "#111111"
       }
     }
+  },
+  "fontFamily": {
+    "sans": {
+      "$type": "fontFamily",
+      "$description": "本文のフォント。システムフォントのみで Web フォントは使わない",
+      "$value": [
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "Hiragino Sans",
+        "Hiragino Kaku Gothic ProN",
+        "Noto Sans CJK JP",
+        "Noto Sans JP",
+        "Yu Gothic",
+        "sans-serif"
+      ]
+    },
+    "mono": {
+      "$type": "fontFamily",
+      "$description": "時刻・数字・バッジ用の等幅フォント",
+      "$value": ["ui-monospace", "SF Mono", "Menlo", "Consolas", "monospace"]
+    }
+  },
+  "fontSize": {
+    "xs": {
+      "$type": "dimension",
+      "$description": "タイプスケール xs",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "sm": {
+      "$type": "dimension",
+      "$description": "タイプスケール sm。本文の基本サイズ",
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      }
+    },
+    "base": {
+      "$type": "dimension",
+      "$description": "タイプスケール base",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$type": "dimension",
+      "$description": "タイプスケール lg",
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      }
+    },
+    "xl": {
+      "$type": "dimension",
+      "$description": "タイプスケール xl",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$description": "タイプスケール 2xl",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "3xl": {
+      "$type": "dimension",
+      "$description": "タイプスケール 3xl",
+      "$value": {
+        "value": 30,
+        "unit": "px"
+      }
+    },
+    "4xl": {
+      "$type": "dimension",
+      "$description": "タイプスケール 4xl",
+      "$value": {
+        "value": 36,
+        "unit": "px"
+      }
+    },
+    "5xl": {
+      "$type": "dimension",
+      "$description": "タイプスケール 5xl",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    }
+  },
+  "fontWeight": {
+    "regular": {
+      "$type": "fontWeight",
+      "$description": "本文の太さ",
+      "$value": 400
+    },
+    "bold": {
+      "$type": "fontWeight",
+      "$description": "見出し・部隊名・大数字の太さ",
+      "$value": 700
+    },
+    "black": {
+      "$type": "fontWeight",
+      "$description": "見出し・状態ラベルの太さ",
+      "$value": 900
+    }
+  },
+  "lineHeight": {
+    "xs": {
+      "$type": "dimension",
+      "$description": "タイプスケール xs の行間",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "sm": {
+      "$type": "dimension",
+      "$description": "タイプスケール sm の行間",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "base": {
+      "$type": "dimension",
+      "$description": "タイプスケール base の行間",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$type": "dimension",
+      "$description": "タイプスケール lg の行間",
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      }
+    },
+    "xl": {
+      "$type": "dimension",
+      "$description": "タイプスケール xl の行間",
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      }
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$description": "タイプスケール 2xl の行間",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "3xl": {
+      "$type": "dimension",
+      "$description": "タイプスケール 3xl の行間",
+      "$value": {
+        "value": 36,
+        "unit": "px"
+      }
+    },
+    "4xl": {
+      "$type": "dimension",
+      "$description": "タイプスケール 4xl の行間",
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      }
+    },
+    "5xl": {
+      "$type": "dimension",
+      "$description": "タイプスケール 5xl の行間",
+      "$value": {
+        "value": 52,
+        "unit": "px"
+      }
+    },
+    "body": {
+      "$type": "number",
+      "$description": "本文の行間。本部は fontSize.sm（14px）に対して行間 1.8 を独自指定する",
+      "$value": 1.8
+    }
   }
 }

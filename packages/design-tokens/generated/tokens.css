@@ -7,6 +7,56 @@
   --color-background: rgb(100% 100% 100%);
   /* 本文テキストの色 */
   --color-text: rgb(6.6667% 6.6667% 6.6667%);
+  /* 時刻・数字・バッジ用の等幅フォント */
+  --font-family-mono: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+  /* 本文のフォント。システムフォントのみで Web フォントは使わない */
+  --font-family-sans:
+    -apple-system, "BlinkMacSystemFont", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Noto Sans CJK JP", "Noto Sans JP", "Yu Gothic", sans-serif;
+  /* タイプスケール 2xl */
+  --font-size-2xl: 24px;
+  /* タイプスケール 3xl */
+  --font-size-3xl: 30px;
+  /* タイプスケール 4xl */
+  --font-size-4xl: 36px;
+  /* タイプスケール 5xl */
+  --font-size-5xl: 48px;
+  /* タイプスケール base */
+  --font-size-base: 16px;
+  /* タイプスケール lg */
+  --font-size-lg: 18px;
+  /* タイプスケール sm。本文の基本サイズ */
+  --font-size-sm: 14px;
+  /* タイプスケール xl */
+  --font-size-xl: 20px;
+  /* タイプスケール xs */
+  --font-size-xs: 12px;
+  /* 見出し・状態ラベルの太さ */
+  --font-weight-black: 900;
+  /* 見出し・部隊名・大数字の太さ */
+  --font-weight-bold: 700;
+  /* 本文の太さ */
+  --font-weight-regular: 400;
+  /* タイプスケール 2xl の行間 */
+  --line-height-2xl: 32px;
+  /* タイプスケール 3xl の行間 */
+  --line-height-3xl: 36px;
+  /* タイプスケール 4xl の行間 */
+  --line-height-4xl: 40px;
+  /* タイプスケール 5xl の行間 */
+  --line-height-5xl: 52px;
+  /* タイプスケール base の行間 */
+  --line-height-base: 24px;
+  /* 本文の行間。本部は fontSize.sm（14px）に対して行間 1.8 を独自指定する */
+  --line-height-body: 1.8;
+  /* タイプスケール lg の行間 */
+  --line-height-lg: 28px;
+  /* タイプスケール sm の行間 */
+  --line-height-sm: 20px;
+  /* タイプスケール xl の行間 */
+  --line-height-xl: 28px;
+  /* タイプスケール xs の行間 */
+  --line-height-xs: 16px;
 }
 
 [data-theme="dark"] {
@@ -14,4 +64,54 @@
   --color-background: rgb(6.6667% 6.6667% 6.6667%);
   /* 本文テキストの色 */
   --color-text: rgb(93.333% 93.333% 93.333%);
+  /* 時刻・数字・バッジ用の等幅フォント */
+  --font-family-mono: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+  /* 本文のフォント。システムフォントのみで Web フォントは使わない */
+  --font-family-sans:
+    -apple-system, "BlinkMacSystemFont", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Noto Sans CJK JP", "Noto Sans JP", "Yu Gothic", sans-serif;
+  /* タイプスケール 2xl */
+  --font-size-2xl: 24px;
+  /* タイプスケール 3xl */
+  --font-size-3xl: 30px;
+  /* タイプスケール 4xl */
+  --font-size-4xl: 36px;
+  /* タイプスケール 5xl */
+  --font-size-5xl: 48px;
+  /* タイプスケール base */
+  --font-size-base: 16px;
+  /* タイプスケール lg */
+  --font-size-lg: 18px;
+  /* タイプスケール sm。本文の基本サイズ */
+  --font-size-sm: 14px;
+  /* タイプスケール xl */
+  --font-size-xl: 20px;
+  /* タイプスケール xs */
+  --font-size-xs: 12px;
+  /* 見出し・状態ラベルの太さ */
+  --font-weight-black: 900;
+  /* 見出し・部隊名・大数字の太さ */
+  --font-weight-bold: 700;
+  /* 本文の太さ */
+  --font-weight-regular: 400;
+  /* タイプスケール 2xl の行間 */
+  --line-height-2xl: 32px;
+  /* タイプスケール 3xl の行間 */
+  --line-height-3xl: 36px;
+  /* タイプスケール 4xl の行間 */
+  --line-height-4xl: 40px;
+  /* タイプスケール 5xl の行間 */
+  --line-height-5xl: 52px;
+  /* タイプスケール base の行間 */
+  --line-height-base: 24px;
+  /* 本文の行間。本部は fontSize.sm（14px）に対して行間 1.8 を独自指定する */
+  --line-height-body: 1.8;
+  /* タイプスケール lg の行間 */
+  --line-height-lg: 28px;
+  /* タイプスケール sm の行間 */
+  --line-height-sm: 20px;
+  /* タイプスケール xl の行間 */
+  --line-height-xl: 28px;
+  /* タイプスケール xs の行間 */
+  --line-height-xs: 16px;
 }
