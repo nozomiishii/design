@@ -1,6 +1,10 @@
 import { describe, expect, test } from "vitest";
 import type { FlatTokens } from "./tokens-check";
-import { renderTokensSection, replaceGeneratedSection } from "./generate-design-md";
+import {
+  formatTokenValue,
+  renderTokensSection,
+  replaceGeneratedSection,
+} from "./generate-design-md";
 
 const color = (hex: string) => ({
   alpha: 1,
@@ -24,6 +28,18 @@ describe("renderTokensSection", () => {
         "| `color.text` | #EEEEEE | #111111 |",
       ].join("\n"),
     );
+  });
+});
+
+describe("formatTokenValue", () => {
+  // 色以外のトークン（寸法・数値・フォント名）も値が読める形にする
+  test("renders color, dimension, number and font family values", () => {
+    expect(formatTokenValue(color("#FFFFFF"))).toBe("#FFFFFF");
+    expect(formatTokenValue({ unit: "px", value: 14 })).toBe("14px");
+    expect(formatTokenValue(1.8)).toBe("1.8");
+    expect(formatTokenValue(700)).toBe("700");
+    expect(formatTokenValue(["-apple-system", "sans-serif"])).toBe("-apple-system, sans-serif");
+    expect(formatTokenValue(undefined)).toBe("-");
   });
 });
 

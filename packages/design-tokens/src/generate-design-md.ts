@@ -13,6 +13,40 @@ const START_MARKER = "<!-- generated:tokens:start -->";
 const END_MARKER = "<!-- generated:tokens:end -->";
 
 /**
+トークンの $value をテーブル表示用の文字列にする。
+色は hex、寸法は「14px」、フォント名はカンマ区切り、数値はそのまま。
+*/
+export function formatTokenValue(value: unknown): string {
+  if (value === undefined || value === null) {
+    return "-";
+  }
+
+  if (Array.isArray(value)) {
+    return value.join(", ");
+  }
+
+  if (typeof value === "object") {
+    const record = value as Record<string, unknown>;
+
+    if (typeof record.hex === "string") {
+      return record.hex;
+    }
+
+    if (typeof record.value === "number" && typeof record.unit === "string") {
+      return `${String(record.value)}${record.unit}`;
+    }
+
+    return "-";
+  }
+
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+
+  return "-";
+}
+
+/**
 コンテキスト別のトークン値を Markdown テーブルにする。
 */
 export function renderTokensSection(contexts: ReturnType<typeof loadContexts>): string {
@@ -36,11 +70,7 @@ export function renderTokensSection(contexts: ReturnType<typeof loadContexts>): 
     .toSorted((a, b) => a.localeCompare(b));
 
   for (const id of sortedIds) {
-    const values = contextNames.map((context) => {
-      const value = contexts.get(context)?.get(id);
-
-      return value?.hex ?? "-";
-    });
+    const values = contextNames.map((context) => formatTokenValue(contexts.get(context)?.get(id)));
     lines.push(`| \`${id}\` | ${values.join(" | ")} |`);
   }
 
