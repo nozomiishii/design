@@ -4,17 +4,13 @@
 
 ## Packages
 
-| Package                                                        | Description                                                                    |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [@nozomiishii/design-tokens](packages/design-tokens/README.md) | Syncs Figma Variables and Tailwind CSS v4 as a single source via DTCG 2025.10. |
+| Package | Description |
+| --- | --- |
+| [@nozomiishii/design-tokens](packages/design-tokens/README.md) | Syncs Figma Variables and Tailwind CSS v4 as a single source via [DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/). |
 
 ## Figma
 
 [design-tokens](https://www.figma.com/design/fiF1Uytw1lIrwnHYS2ydnd)
-
-## Docs
-
-Design decisions and token pipeline policies are collected in [docs/README.md](docs/README.md) (Japanese).
 
 ## Development
 

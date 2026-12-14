@@ -1,6 +1,6 @@
 # @nozomiishii/design-tokens
 
-デザイントークンの真実の源。Figma Variables と Tailwind CSS v4 を DTCG 2025.10 でつなぐ。
+デザイントークンの正本。Figma Variables と Tailwind CSS v4 を [DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/) でつなぐ。
 
 ## 仕組み
 
@@ -9,22 +9,22 @@ Figma Variables（light / dark モード）
   │ TokensBrücke の Push to server（GitHub PR）
   ▼
 figma-export.tokens.json（単一ファイル。モードは $extensions.mode に入る）
-  │ CI (design-tokens-sync) が分割・再生成して PR ブランチにコミット
+  │ CI（Design Tokens Sync）が分割・再生成して PR ブランチにコミット
   ▼
-tokens/light.tokens.json, tokens/dark.tokens.json（純DTCG 2025.10）
+tokens/light.tokens.json, tokens/dark.tokens.json（標準形式の DTCG 2025.10）
   │ tokens.resolver.json が束ねる
   │ Terrazzo でビルド
-  ├─► generated/tokens.css（CSS変数。:root と [data-theme="dark"]）
-  ├─► generated/tailwind-theme.css（Tailwind v4 @theme）
-  └─► DESIGN.md の値セクション（AI用。ルールは手書き）
+  ├─► generated/tokens.css（CSS 変数。:root と [data-theme="dark"]）
+  ├─► generated/tailwind-theme.css（Tailwind CSS v4 の @theme）
+  └─► DESIGN.md の値セクション（AI 向け。ルールは手書き）
 ```
 
-デザイナーのフローは「Figma でプラグインを開いて Push to server を押す」だけ。
-分割・検査・生成は CI が済ませ、いつもの CI（design-tokens-ci）が緑なら安全にマージできる。
+デザイナーの作業は「Figma でプラグインを開いて Push to server を押す」だけ。
+分割・検査・生成は CI が行い、CI（`Design Tokens CI`）が通れば安全にマージできる。
 
 ## TokensBrücke の設定
 
-プラグイン: <https://www.figma.com/community/plugin/1254538877056388290/tokens-bruecke>
+プラグイン: [TokensBrücke（Figma Community）](https://www.figma.com/community/plugin/1254538877056388290/tokens-bruecke)
 
 General settings:
 
@@ -32,9 +32,9 @@ General settings:
 - Color mode: `sRGB DTCG`
 - Include styles / variable scopes / Figma metadata: すべて off
 - Include `.value` string for aliases: off
-- Omit collection names: on（トークンIDを `color.*` のフラットな形にするため）
+- Omit collection names: on（トークン ID を `color.*` のフラットな形にするため）
 
-Push to server で GitHub PR を選び:
+Push to server で GitHub PR を選び、次の項目を設定する。
 
 - Personal access token: `repo` スコープの PAT
 - Owner: `nozomiishii` / Repository: `design` / Branch: `figma-tokens`
@@ -43,31 +43,33 @@ Push to server で GitHub PR を選び:
 
 ## コマンド
 
+ビルドと基本の lint には [Terrazzo](https://terrazzo.app/)（`tz` CLI）を使う。
+
 ```bash
-pnpm lint                                    # tz lint + 全コンテキスト検査（コントラスト・過不足）
+pnpm lint                                    # Terrazzo の tz lint + 全モードの検査（コントラスト・過不足）
 pnpm build                                   # generated/ と DESIGN.md 値セクションを再生成
 pnpm test                                    # 検査ロジックのテスト
-pnpm exec tsx src/split-figma-push.ts        # figma-export.tokens.json を手元で分割（CIと同じ処理）
-pnpm import:figma <エクスポートフォルダ>      # 公式エクスポート（フォールバック）の取り込み
+pnpm exec tsx src/split-figma-push.ts        # figma-export.tokens.json を手元で分割（CI と同じ処理）
+pnpm import:figma <エクスポートフォルダ>      # 公式エクスポート（予備）の取り込み
 ```
 
 ## 運用ルール
 
-- `tokens/` の値は Figma が上流。手で書き換えず、TokensBrücke で push する
-- `figma-export.tokens.json` は輸送用の中間ファイル。ここも手で編集しない
-- `generated/` と DESIGN.md の値セクションは生成物。手で編集しない。CI が再生成して差分が出ると落ちる
-- Figma のモード名は light / dark にする
-- Tokens Studio の方言（数式・modify）は持ち込まない（理由は [トークンのデータ形式](../../docs/トークンのデータ形式.md)）
+- トークンの値変更は普段 Figma から TokensBrücke で行う。AI や人が `tokens/` を直接変更する PR を出す場合は、再生成した `generated/` と `DESIGN.md` も一緒にコミットする。
+- `figma-export.tokens.json` は同期用の中間ファイルのため、手で編集しない。
+- `generated/` と `DESIGN.md` の値セクションは生成物のため、手で編集しない。CI が再生成して差分が出ると失敗する。
+- Figma のモード名は `light` / `dark` にする。
+- [Tokens Studio](https://tokens.studio/) 独自の記法（数式や色の加工に使う `modify` など）は持ち込まない（理由は [トークンのデータ形式](../../docs/トークンのデータ形式.md)）。
 
 ## トークンを増やすとき
 
-- Figma Variables に light / dark 両方の値を追加する（片方だけだと lint で落ちる）
-- テキストと背景の組を増やしたら `src/tokens-check.ts` の CONTRAST_PAIRS に追加する
-- `terrazzo.config.ts` の tailwind theme マッピングに新しいグループを足す
+- Figma Variables に `light` / `dark` 両方の値を追加する（片方だけだと lint で失敗する）。
+- テキストと背景の組を増やしたら `src/tokens-check.ts` の `CONTRAST_PAIRS` に追加する。
+- `terrazzo.config.ts` の `tailwind` プラグインの `theme` 設定に新しいグループを足す。
 
-## 公式エクスポート（フォールバック）
+## 公式エクスポート（予備）
 
-Figma でコレクションを右クリック → Export to JSON でモード別の純DTCGファイルが取れる。
+Figma でコレクションを右クリックし、Export to JSON を選ぶとモード別の標準形式（DTCG 2025.10）のファイルが取れる。
 TokensBrücke が使えないときは `pnpm import:figma` で取り込む。
 
-公式エクスポートの制約や公式機能への移行条件は [Figma からのトークン同期](../../docs/Figmaからのトークン同期.md) と [追跡 issue #183](https://github.com/nozomiishii/design/issues/183) を参照。
+公式エクスポートの制約や公式機能への切り替え条件は [Figma からのトークン同期](../../docs/Figmaからのトークン同期.md) と [追跡 issue #183](https://github.com/nozomiishii/design/issues/183) を参照。
