@@ -57,7 +57,7 @@ pnpm import:figma <エクスポートフォルダ>      # 公式エクスポー�
 - `figma-export.tokens.json` は輸送用の中間ファイル。ここも手で編集しない
 - `generated/` と DESIGN.md の値セクションは生成物。手で編集しない。CI が再生成して差分が出ると落ちる
 - Figma のモード名は light / dark にする
-- Tokens Studio の方言（数式・modify）は持ち込まない。純DTCGを保つとエンジンも橋も交換可能になる
+- Tokens Studio の方言（数式・modify）は持ち込まない（理由は [トークンのデータ形式](../../docs/トークンのデータ形式.md)）
 
 ## トークンを増やすとき
 
@@ -70,7 +70,4 @@ pnpm import:figma <エクスポートフォルダ>      # 公式エクスポー�
 Figma でコレクションを右クリック → Export to JSON でモード別の純DTCGファイルが取れる。
 TokensBrücke が使えないときは `pnpm import:figma` で取り込む。
 
-公式エクスポートには Git 連携・PR 作成がまだなく、composite tokens
-（typography / shadow / gradient）も未対応。対応状況は nozomiishii/brain の
-[monthly-08-design-tokens-watch](https://github.com/nozomiishii/brain/blob/main/.routines/monthly-08-design-tokens-watch.md)
-が毎月 8 日に監視し、結果をこの repo の issue に立てる。公式が揃い次第この橋を公式機能へ差し替える。
+公式エクスポートの制約や公式機能への移行条件は [Figma からのトークン同期](../../docs/Figmaからのトークン同期.md) と [追跡 issue #183](https://github.com/nozomiishii/design/issues/183) を参照。

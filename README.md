@@ -12,6 +12,10 @@
 
 [design-tokens](https://www.figma.com/design/fiF1Uytw1lIrwnHYS2ydnd)
 
+## Docs
+
+Design decisions and token pipeline policies are collected in [docs/README.md](docs/README.md) (Japanese).
+
 ## Development
 
 ```sh

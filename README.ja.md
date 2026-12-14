@@ -12,6 +12,10 @@
 
 [design-tokens](https://www.figma.com/design/fiF1Uytw1lIrwnHYS2ydnd)
 
+## Docs
+
+設計判断やトークン基盤の方針は [docs/README.md](docs/README.md) にまとめている。
+
 ## Development
 
 ```sh

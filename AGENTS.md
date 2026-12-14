@@ -1,0 +1,12 @@
+# Repository Guidelines
+
+複数プロジェクトで共有するデザインシステムの土台を管理する公開リポジトリ。
+
+## ドキュメントの入口
+
+- 設計判断や運用方針の一覧: [docs/README.md](docs/README.md)
+- トークン基盤の使い方・同期設定・運用ルール: [packages/design-tokens/README.md](packages/design-tokens/README.md)
+
+## 公開リポジトリの境界
+
+このリポジトリは公開のため、再配布できない資産や未公開プロダクトの情報は置かない。置かない対象は [リポジトリの設計方針](docs/リポジトリの設計方針.md#公開リポジトリに置かないもの) を参照する。
