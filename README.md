@@ -1,12 +1,12 @@
 # design
 
-🎨 Design system foundation: the source of truth for design tokens shared across projects.
+🎨 Design system foundation for managing design tokens shared across projects.
 
 ## Packages
 
-| Package                                                        | Description                                                                    |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [@nozomiishii/design-tokens](packages/design-tokens/README.md) | Syncs Figma Variables and Tailwind CSS v4 as a single source via DTCG 2025.10. |
+| Package | Description |
+| --- | --- |
+| [@nozomiishii/design-tokens](packages/design-tokens/README.md) | Design token package that syncs Figma Variables and Tailwind CSS v4 via [DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/). |
 
 ## Figma
 
