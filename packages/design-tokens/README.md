@@ -1,6 +1,6 @@
 # @nozomiishii/design-tokens
 
-デザイントークンの正本。Figma Variables と Tailwind CSS v4 を [DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/) でつなぐ。
+Figma Variables と Tailwind CSS v4 を [DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/) でつなぐデザイントークンパッケージ。
 
 ## 仕組み
 
@@ -16,7 +16,7 @@ tokens/light.tokens.json, tokens/dark.tokens.json（標準形式の DTCG 2025.10
   │ Terrazzo でビルド
   ├─► generated/tokens.css（CSS 変数。:root と [data-theme="dark"]）
   ├─► generated/tailwind-theme.css（Tailwind CSS v4 の @theme）
-  └─► DESIGN.md の値セクション（AI 向け。ルールは手書き）
+  └─► DESIGN.md の値セクション（AI・人向け。ルールは手書き）
 ```
 
 デザイナーの作業は「Figma でプラグインを開いて Push to server を押す」だけ。
@@ -43,12 +43,12 @@ Push to server で GitHub PR を選び、次の項目を設定する。
 
 ## コマンド
 
-ビルドと基本の lint には [Terrazzo](https://terrazzo.app/)（`tz` CLI）を使う。
+ビルドと基本の lint には [Terrazzo](https://terrazzo.app/)（`tz` CLI）を使う。以下は `packages/design-tokens/` で実行する。
 
 ```bash
 pnpm lint                                    # Terrazzo の tz lint + 全モードの検査（コントラスト・過不足）
 pnpm build                                   # generated/ と DESIGN.md 値セクションを再生成
-pnpm test                                    # 検査ロジックのテスト
+pnpm test                                    # 分割・取り込み・検査・生成スクリプトのテスト
 pnpm exec tsx src/split-figma-push.ts        # figma-export.tokens.json を手元で分割（CI と同じ処理）
 pnpm import:figma <エクスポートフォルダ>      # 公式エクスポート（予備）の取り込み
 ```
@@ -56,8 +56,8 @@ pnpm import:figma <エクスポートフォルダ>      # 公式エクスポー�
 ## 運用ルール
 
 - トークンの値変更は普段 Figma から TokensBrücke で行う。AI や人が `tokens/` を直接変更する PR を出す場合は、再生成した `generated/` と `DESIGN.md` も一緒にコミットする。
-- `figma-export.tokens.json` は同期用の中間ファイルのため、手で編集しない。
-- `generated/` と `DESIGN.md` の値セクションは生成物のため、手で編集しない。CI が再生成して差分が出ると失敗する。
+- `figma-export.tokens.json` は同期用の中間ファイルのため、手で編集せず Figma の TokensBrücke から更新する。
+- `generated/` と `DESIGN.md` の値セクションは生成物のため、手で編集せず `pnpm build` で再生成する（差分が残ると CI が失敗する）。
 - Figma のモード名は `light` / `dark` にする。
 - [Tokens Studio](https://tokens.studio/) 独自の記法（数式や色の加工に使う `modify` など）は持ち込まない（理由は [トークンのデータ形式](../../docs/トークンのデータ形式.md)）。
 
