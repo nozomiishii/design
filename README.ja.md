@@ -1,12 +1,12 @@
 # design
 
-🎨 デザインシステムの土台。プロジェクト横断で共有するデザイントークンの正本。
+🎨 デザインシステムの土台。プロジェクト横断で共有するデザイントークン集。
 
 ## Packages
 
 | Package                                                        | Description                                                              |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [@nozomiishii/design-tokens](packages/design-tokens/README.md) | Figma Variables と Tailwind CSS v4 を DTCG 2025.10 で同期する正本。      |
+| [@nozomiishii/design-tokens](packages/design-tokens/README.md) | Figma Variables と Tailwind CSS v4 を DTCG 2025.10 で同期するパッケージ。 |
 
 ## Figma
 
