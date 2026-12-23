@@ -7,3 +7,6 @@ coverage/
 **/.claude/worktrees/
 **/.claude/debug/
 lefthook-local.yaml
+
+# Worktree
+.worktrees/
