@@ -52,15 +52,17 @@ export function checkContrast(
       const foreground = tokens.get(pair.foreground);
       const background = tokens.get(pair.background);
 
-      if (foreground !== undefined && background !== undefined) {
-        const ratio = contrastRatio(foreground.components, background.components);
+      if (foreground === undefined || background === undefined) {
+        continue;
+      }
 
-        if (ratio < minContrast) {
-          errors.push({
-            context,
-            message: `${pair.foreground} と ${pair.background} のコントラスト比 ${ratio.toFixed(2)} が ${String(minContrast)} 未満`,
-          });
-        }
+      const ratio = contrastRatio(foreground.components, background.components);
+
+      if (ratio < minContrast) {
+        errors.push({
+          context,
+          message: `${pair.foreground} と ${pair.background} のコントラスト比 ${ratio.toFixed(2)} が ${String(minContrast)} 未満`,
+        });
       }
     }
   }
@@ -178,7 +180,14 @@ export function relativeLuminance(components: [number, number, number]): number 
 const isMain =
   process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
-if (isMain) {
+/**
+CLI から直接実行されたときに全コンテキストのトークンを検査する。
+*/
+function runEntrypoint(): void {
+  if (!isMain) {
+    return;
+  }
+
   const resolverPath = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     "../tokens.resolver.json",
@@ -198,3 +207,5 @@ if (isMain) {
     console.warn(`✔ 全コンテキスト検査OK (${contexts.keys().toArray().join(", ")})`);
   }
 }
+
+runEntrypoint();

@@ -1,4 +1,4 @@
-import { defineConfig, node } from "@nozomiishii/eslint-config";
+import { defineConfig, node } from "@nozomiishii/config/eslint";
 
 export default defineConfig([
   ...node(),
@@ -7,7 +7,12 @@ export default defineConfig([
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: ["eslint.config.ts", "oxfmt.config.ts", "commitlint.config.ts"],
+          allowDefaultProject: [
+            ".remarkrc.js",
+            "commitlint.config.ts",
+            "eslint.config.ts",
+            "oxfmt.config.ts",
+          ],
         },
       },
     },
