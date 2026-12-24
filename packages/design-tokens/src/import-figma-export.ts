@@ -55,20 +55,31 @@ export function planImport(exportDir: string, tokensDir: string): ImportPlan[] {
 const isMain =
   process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
-if (isMain) {
+/**
+CLI から直接実行されたときに Figma エクスポートを取り込む。
+*/
+function runEntrypoint(): void {
+  if (!isMain) {
+    return;
+  }
+
   const exportDir = process.argv[2];
 
   if (exportDir === undefined) {
     console.error("使い方: pnpm import:figma <エクスポートフォルダ>");
     process.exitCode = 1;
-  } else {
-    const tokensDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../tokens");
-    const plans = planImport(path.resolve(exportDir), tokensDir);
 
-    for (const plan of plans) {
-      copyFileSync(plan.source, plan.destination);
-      console.warn(`✔ ${plan.source} → ${plan.destination}`);
-    }
-    console.warn("次: pnpm lint && pnpm build で検査と生成を実行");
+    return;
   }
+
+  const tokensDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../tokens");
+  const plans = planImport(path.resolve(exportDir), tokensDir);
+
+  for (const plan of plans) {
+    copyFileSync(plan.source, plan.destination);
+    console.warn(`✔ ${plan.source} → ${plan.destination}`);
+  }
+  console.warn("次: pnpm lint && pnpm build で検査と生成を実行");
 }
+
+runEntrypoint();
