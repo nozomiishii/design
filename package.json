@@ -21,7 +21,6 @@
     "lint": "eslint .",
     "lint:md": "pnpm remark .",
     "oxfmt": "oxfmt",
-    "prepare": "lefthook install",
     "remark": "remark --silently-ignore --no-stdout --quiet",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck"
@@ -30,7 +29,6 @@
     "@commitlint/cli": "21.3.0",
     "@nozomiishii/config": "1.0.1",
     "eslint": "10.17.0",
-    "lefthook": "2.3.3",
     "oxfmt": "0.84.0",
     "remark-cli": "12.0.1"
   },
