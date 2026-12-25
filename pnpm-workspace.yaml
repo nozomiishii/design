@@ -5,7 +5,6 @@ packages:
 allowBuilds:
   "@swc/core": true # TypeScript 実行時に必要
   esbuild: true # config inspector のビルド
-  lefthook: true # git hooks の同期に必要
   unrs-resolver: true # @nozomiishii/config → eslint-import-resolver-typescript | eslint 実行に必要
 
 # 自前パッケージは待たず即取り込みたいので除外する。
