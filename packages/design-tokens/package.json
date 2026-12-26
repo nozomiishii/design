@@ -18,7 +18,7 @@
     "typecheck": "tsc"
   },
   "devDependencies": {
-    "@nozomiishii/config": "1.0.1",
+    "@nozomiishii/config": "1.1.0",
     "@terrazzo/cli": "2.11.0",
     "@terrazzo/plugin-css": "2.11.0",
     "@terrazzo/plugin-tailwind": "2.11.0",
