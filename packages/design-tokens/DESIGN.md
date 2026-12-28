@@ -20,4 +20,4 @@ AI と人間の両方が読む。値のセクションは自動生成なので�
 
 <!-- generated:tokens:end -->
 
-値を変えたいときは Figma Variables を変更し、エクスポートを取り込んで再生成する。
+値を変えたいときは Figma Variables を変更し、TokensBrücke から PR を作る。モード分割と再生成は CI（`Design Tokens Sync`）が自動で行う。手順の詳細は [README.md](README.md) を参照する。

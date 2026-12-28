@@ -8,7 +8,7 @@ aliases:
 
 # ドキュメント一覧
 
-`nozomiishii/design` の設計判断やトークン基盤の運用方針をまとめている。
+`nozomiishii/design` の設計判断やトークン基盤の運用方針をまとめている。日常の使い方や同期設定は [packages/design-tokens/README.md](../packages/design-tokens/README.md) を参照する。
 
 - [リポジトリの設計方針](リポジトリの設計方針.md): 独立した公開リポジトリにする理由、全プロジェクトで共有する範囲、置かない資産
 - [トークンのデータ形式](トークンのデータ形式.md): ツール独自の記法を混ぜず、標準形式（DTCG）の JSON で管理する理由

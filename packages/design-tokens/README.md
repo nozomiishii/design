@@ -13,14 +13,22 @@ figma-export.tokens.json（単一ファイル。モードは $extensions.mode �
   ▼
 tokens/light.tokens.json, tokens/dark.tokens.json（標準形式の DTCG 2025.10）
   │ tokens.resolver.json が束ねる
-  │ Terrazzo でビルド
+  │ pnpm build で生成
   ├─► generated/tokens.css（CSS 変数。:root と [data-theme="dark"]）
   ├─► generated/tailwind-theme.css（Tailwind CSS v4 の @theme）
   └─► DESIGN.md の値セクション（AI・人向け。ルールは手書き）
 ```
 
 デザイナーの作業は「Figma でプラグインを開いて Push to server を押す」だけ。
-分割・検査・生成は CI が行い、CI（`Design Tokens CI`）が通れば安全にマージできる。
+分割・トークン検査・再生成は `Design Tokens Sync` が実行して PR ブランチへコミットする。`Design Tokens CI` は PR 上のテスト・lint・生成物の差分検知を担う。
+
+## 使い方
+
+現在は未公開パッケージ（`private: true`）のため、利用時は生成された CSS を参照する。
+
+- `@nozomiishii/design-tokens/tokens.css`: CSS 変数本体（`:root` と `[data-theme="dark"]`）
+- `@nozomiishii/design-tokens/tailwind-theme.css`: Tailwind CSS v4 向けの `@theme` 定義
+- トークン値の一覧と利用ルールは [DESIGN.md](DESIGN.md) を参照する。
 
 ## TokensBrücke の設定
 
@@ -32,7 +40,8 @@ General settings:
 - Color mode: `sRGB DTCG`
 - Include styles / variable scopes / Figma metadata: すべて off
 - Include `.value` string for aliases: off
-- Omit collection names: on（トークン ID を `color.*` のフラットな形にするため）
+- Omit collection names: on
+  - トークン ID を `color.*` のフラットな形にするため。
 
 Push to server で GitHub PR を選び、次の項目を設定する。
 
@@ -49,7 +58,7 @@ Push to server で GitHub PR を選び、次の項目を設定する。
 pnpm lint                                    # Terrazzo の tz lint + 全モードの検査（コントラスト・過不足）
 pnpm build                                   # generated/ と DESIGN.md 値セクションを再生成
 pnpm test                                    # 分割・取り込み・検査・生成スクリプトのテスト
-pnpm exec tsx src/split-figma-push.ts        # figma-export.tokens.json を手元で分割（CI と同じ処理）
+pnpm exec tsx src/split-figma-push.ts [入力ファイル]  # 既定は figma-export.tokens.json を手元で分割（CI と同じ処理）
 pnpm import:figma <エクスポートフォルダ>      # 公式エクスポート（予備）の取り込み
 ```
 
@@ -57,19 +66,22 @@ pnpm import:figma <エクスポートフォルダ>      # 公式エクスポー�
 
 - トークンの値変更は普段 Figma から TokensBrücke で行う。AI や人が `tokens/` を直接変更する PR を出す場合は、再生成した `generated/` と `DESIGN.md` も一緒にコミットする。
 - `figma-export.tokens.json` は同期用の中間ファイルのため、手で編集せず Figma の TokensBrücke から更新する。
-- `generated/` と `DESIGN.md` の値セクションは生成物のため、手で編集せず `pnpm build` で再生成する（差分が残ると CI が失敗する）。
+- `generated/` と `DESIGN.md` の値セクションは生成物のため、手で編集せず `pnpm build` で再生成する。
+  - 再生成し忘れや手編集による差分は `Design Tokens CI` で検知して失敗させる。設計の詳細は [トークン生成物の管理](../../docs/トークン生成物の管理.md) を参照する。
 - Figma のモード名は `light` / `dark` にする。
-- [Tokens Studio](https://tokens.studio/) 独自の記法（数式や色の加工に使う `modify` など）は持ち込まない（理由は [トークンのデータ形式](../../docs/トークンのデータ形式.md)）。
+- [Tokens Studio](https://tokens.studio/) 独自の記法（数式や色の加工に使う `modify` など）は持ち込まない。
+  - 理由は [トークンのデータ形式](../../docs/トークンのデータ形式.md) を参照する。
 
 ## トークンを増やすとき
 
-- Figma Variables に `light` / `dark` 両方の値を追加する（片方だけだと lint で失敗する）。
+- Figma Variables に `light` / `dark` 両方の値を追加する。
+  - 片方のモードだけに追加すると `pnpm lint` で失敗する。
 - テキストと背景の組を増やしたら `src/tokens-check.ts` の `CONTRAST_PAIRS` に追加する。
-- `terrazzo.config.ts` の `tailwind` プラグインの `theme` 設定に新しいグループを足す。
+- `color.*` 以外の新しいグループを追加したら、`terrazzo.config.ts` の `tailwind` プラグインの `theme` 設定に足す。
 
 ## 公式エクスポート（予備）
 
 Figma でコレクションを右クリックし、Export to JSON を選ぶとモード別の標準形式（DTCG 2025.10）のファイルが取れる。
 TokensBrücke が使えないときは `pnpm import:figma` で取り込む。
 
-公式エクスポートの制約や公式機能への切り替え条件は [Figma からのトークン同期](../../docs/Figmaからのトークン同期.md) と [追跡 issue #183](https://github.com/nozomiishii/design/issues/183) を参照。
+公式エクスポートを予備にしている理由や公式機能への切り替え条件は [Figma からのトークン同期](../../docs/Figmaからのトークン同期.md) と [追跡 issue #183](https://github.com/nozomiishii/design/issues/183) を参照する。
