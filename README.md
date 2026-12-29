@@ -18,12 +18,3 @@ English | [日本語](./README.ja.md)
 ## Figma
 
 [design-tokens](https://www.figma.com/design/fiF1Uytw1lIrwnHYS2ydnd)
-
-## Development
-
-```sh
-mise run setup
-CI=true pnpm test
-pnpm lint
-pnpm build
-```

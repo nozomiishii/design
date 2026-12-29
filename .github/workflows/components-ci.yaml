@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
-      pull-requests: read # required by dorny/paths-filter to list PR files via the GitHub API
+      pull-requests: read # dorny/paths-filter が PR の変更ファイル一覧を取得するため
     outputs:
       src: ${{ steps.changes.outputs.src }}
     steps:
@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: read # required by actions/checkout to fetch repository code
+      contents: read # actions/checkout でコードを取得するため
 
     steps:
       - name: Check out
@@ -76,7 +76,7 @@ jobs:
     needs: changes
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.src == 'true'
     permissions:
-      contents: read # required by the reusable storybook-test workflow's checkout
+      contents: read # storybook-test ワークフローの checkout に必要
     uses: nozomiishii/config/.github/workflows/storybook-test.yaml@dac3e251b78a065f5f58fe6a79206f4c333ac74c # v1.4.1
     with:
       working-directory: packages/components

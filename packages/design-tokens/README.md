@@ -52,18 +52,6 @@ Push to server で GitHub PR を選び、次の項目を設定する。
 - File name: `packages/design-tokens/figma-export.tokens.json`
 - Commit message: `chore(tokens): update tokens from figma`
 
-## コマンド
-
-ビルドと基本の lint には [Terrazzo](https://terrazzo.app/)（`tz` CLI）を使う。以下は `packages/design-tokens/` で実行する。
-
-```bash
-pnpm lint                                    # Terrazzo の tz lint + 全モードの検査（コントラスト・過不足）
-pnpm build                                   # generated/ と DESIGN.md 値セクションを再生成
-pnpm test                                    # 分割・取り込み・検査・生成スクリプトのテスト
-pnpm exec tsx src/split-figma-push.ts [入力ファイル]  # 既定は figma-export.tokens.json を手元で分割（CI と同じ処理）
-pnpm import:figma <エクスポートフォルダ>      # 公式エクスポート（予備）の取り込み
-```
-
 ## 運用ルール
 
 - トークンの値変更は普段 Figma から TokensBrücke で行う。AI や人が `tokens/` を直接変更する PR を出す場合は、再生成した `generated/` と `DESIGN.md` も一緒にコミットする。

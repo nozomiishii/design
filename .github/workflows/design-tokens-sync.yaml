@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-slim
     timeout-minutes: 10
     permissions:
-      contents: write # required to push regenerated artifacts back to the PR branch
+      contents: write # 再生成した成果物を PR ブランチへ push するため
 
     steps:
       - name: Check out PR branch
