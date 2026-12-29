@@ -20,14 +20,21 @@ export interface CheckError {
   message: string;
 }
 
-export type FlatTokens = Map<string, ColorValue>;
-
-interface ColorValue {
+export interface ColorValue {
   alpha?: number;
   colorSpace: string;
   components: [number, number, number];
   hex?: string;
 }
+
+export interface DimensionValue {
+  unit: string;
+  value: number;
+}
+
+export type FlatTokens = Map<string, TokenValue>;
+
+export type TokenValue = ColorValue | DimensionValue | number | string | string[];
 
 interface ResolverDocument {
   modifiers: {
@@ -35,6 +42,8 @@ interface ResolverDocument {
       contexts: Record<string, { $ref: string }[]>;
     };
   };
+  resolutionOrder?: { $ref: string }[];
+  sets?: Record<string, { sources: { $ref: string }[] }>;
 }
 
 /**
@@ -53,6 +62,14 @@ export function checkContrast(
       const background = tokens.get(pair.background);
 
       if (foreground === undefined || background === undefined) {
+        continue;
+      }
+
+      if (!isColorValue(foreground) || !isColorValue(background)) {
+        errors.push({
+          context,
+          message: `${pair.foreground} と ${pair.background} は色トークンである必要がある`,
+        });
         continue;
       }
 
@@ -128,7 +145,7 @@ export function flattenTokens(group: Record<string, unknown>, prefix = ""): Flat
     const node = value as Record<string, unknown>;
 
     if ("$value" in node) {
-      result.set(id, node.$value as ColorValue);
+      result.set(id, node.$value as TokenValue);
     } else {
       for (const [childId, childValue] of flattenTokens(node, id)) {
         result.set(childId, childValue);
@@ -140,26 +157,82 @@ export function flattenTokens(group: Record<string, unknown>, prefix = ""): Flat
 }
 
 /**
+色トークンかどうか判定する。
+*/
+export function isColorValue(value: unknown): value is ColorValue {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    "colorSpace" in value &&
+    "components" in value
+  );
+}
+
+/**
+寸法トークンかどうか判定する。
+*/
+export function isDimensionValue(value: unknown): value is DimensionValue {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    "value" in value &&
+    "unit" in value
+  );
+}
+
+/**
 リゾルバ文書からコンテキストごとの平坦化済みトークンを読み込む。
 */
 export function loadContexts(resolverPath: string): Map<string, FlatTokens> {
   const resolver = JSON.parse(readFileSync(resolverPath, "utf-8")) as ResolverDocument;
   const baseDir = path.dirname(resolverPath);
 
-  const contexts = new Map<string, FlatTokens>();
-
-  for (const [context, sources] of Object.entries(resolver.modifiers.theme.contexts)) {
-    const merged: FlatTokens = new Map();
-
+  const mergeSources = (target: FlatTokens, sources: readonly { $ref: string }[] = []): void => {
     for (const source of sources) {
       const tokens = JSON.parse(
         readFileSync(path.resolve(baseDir, source.$ref), "utf-8"),
       ) as Record<string, unknown>;
 
       for (const [id, value] of flattenTokens(tokens)) {
-        merged.set(id, value);
+        target.set(id, value);
       }
     }
+  };
+
+  const contexts = new Map<string, FlatTokens>();
+  const themeContexts = Object.entries(resolver.modifiers.theme.contexts);
+  const tokenSets = Object.values(resolver.sets ?? {});
+
+  for (const [context, sources] of themeContexts) {
+    const merged: FlatTokens = new Map();
+
+    if (resolver.resolutionOrder === undefined) {
+      for (const tokenSet of tokenSets) {
+        mergeSources(merged, tokenSet.sources);
+      }
+      mergeSources(merged, sources);
+      contexts.set(context, merged);
+      continue;
+    }
+
+    for (const entry of resolver.resolutionOrder) {
+      if (entry.$ref.startsWith("#/sets/")) {
+        const tokenSetName = entry.$ref.slice("#/sets/".length);
+
+        if (resolver.sets === undefined || !Object.hasOwn(resolver.sets, tokenSetName)) {
+          throw new Error(`resolutionOrder の参照先セットが見つからない: ${entry.$ref}`);
+        }
+
+        mergeSources(merged, resolver.sets[tokenSetName]?.sources);
+      } else if (entry.$ref === "#/modifiers/theme") {
+        mergeSources(merged, sources);
+      } else {
+        throw new Error(`未対応の resolutionOrder 参照: ${entry.$ref}`);
+      }
+    }
+
     contexts.set(context, merged);
   }
 

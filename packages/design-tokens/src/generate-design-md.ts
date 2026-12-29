@@ -7,7 +7,7 @@ DESIGN.md の値セクションをトークンから再生成する。
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadContexts } from "./tokens-check";
+import { isColorValue, isDimensionValue, loadContexts, type TokenValue } from "./tokens-check";
 
 const START_MARKER = "<!-- generated:tokens:start -->";
 const END_MARKER = "<!-- generated:tokens:end -->";
@@ -37,9 +37,7 @@ export function renderTokensSection(contexts: ReturnType<typeof loadContexts>): 
 
   for (const id of sortedIds) {
     const values = contextNames.map((context) => {
-      const value = contexts.get(context)?.get(id);
-
-      return value?.hex ?? "-";
+      return formatTokenValue(contexts.get(context)?.get(id));
     });
     lines.push(`| \`${id}\` | ${values.join(" | ")} |`);
   }
@@ -59,6 +57,26 @@ export function replaceGeneratedSection(document: string, section: string): stri
   }
 
   return `${document.slice(0, start + START_MARKER.length)}\n\n${section}\n\n${document.slice(end)}`;
+}
+
+function formatTokenValue(value: TokenValue | undefined): string {
+  if (value === undefined) {
+    return "-";
+  }
+
+  let formatted: string;
+
+  if (isColorValue(value)) {
+    formatted = value.hex ?? "-";
+  } else if (isDimensionValue(value)) {
+    formatted = `${String(value.value)}${value.unit}`;
+  } else if (Array.isArray(value)) {
+    formatted = value.join(", ");
+  } else {
+    formatted = String(value);
+  }
+
+  return formatted.replaceAll("|", String.raw`\|`);
 }
 
 const isMain =

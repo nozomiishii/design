@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, expect, test } from "vitest";
 import {
   checkContrast,
@@ -5,6 +8,10 @@ import {
   contrastRatio,
   flattenTokens,
   type FlatTokens,
+  isColorValue,
+  isDimensionValue,
+  loadContexts,
+  type TokenValue,
 } from "./tokens-check";
 
 const color = (components: [number, number, number]) => ({
@@ -145,5 +152,215 @@ describe("checkContrast", () => {
     ]);
 
     expect(checkContrast(contexts, pairs, 4.5)).toStrictEqual([]);
+  });
+
+  test("色以外のトークンが混在してもコントラスト検査を継続できる", () => {
+    const contexts = new Map<string, FlatTokens>([
+      [
+        "light",
+        new Map<string, TokenValue>([
+          ["color.background", color([1, 1, 1])],
+          ["color.text", color([0, 0, 0])],
+          ["fontFamily.sans", ["sans-serif"]],
+          ["fontSize.sm", { unit: "px", value: 14 }],
+          ["fontWeight.regular", 400],
+        ]),
+      ],
+    ]);
+
+    expect(checkContrast(contexts, pairs, 4.5)).toStrictEqual([]);
+  });
+
+  test("コントラスト検査の対象が色以外の値ならエラーを返す", () => {
+    const contexts = new Map<string, FlatTokens>([
+      [
+        "light",
+        new Map<string, TokenValue>([
+          ["color.background", color([1, 1, 1])],
+          ["color.text", { unit: "px", value: 14 }],
+        ]),
+      ],
+    ]);
+
+    const errors = checkContrast(contexts, pairs, 4.5);
+
+    expect(errors).toStrictEqual([
+      {
+        context: "light",
+        message: "color.text と color.background は色トークンである必要がある",
+      },
+    ]);
+  });
+});
+
+describe("isColorValue / isDimensionValue", () => {
+  test("null を渡しても例外を出さず false を返す", () => {
+    expect(isColorValue(null)).toBe(false);
+    expect(isDimensionValue(null)).toBe(false);
+  });
+});
+
+describe("loadContexts", () => {
+  test("sets の共通トークンを各コンテキストに合成して読み込む", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "tokens-check-"));
+
+    try {
+      writeFileSync(
+        path.join(dir, "typography.tokens.json"),
+        JSON.stringify({
+          fontSize: {
+            sm: { $type: "dimension", $value: { unit: "px", value: 14 } },
+          },
+        }),
+      );
+      writeFileSync(
+        path.join(dir, "light.tokens.json"),
+        JSON.stringify({
+          color: {
+            text: { $type: "color", $value: color([0, 0, 0]) },
+          },
+        }),
+      );
+      writeFileSync(
+        path.join(dir, "dark.tokens.json"),
+        JSON.stringify({
+          color: {
+            text: { $type: "color", $value: color([1, 1, 1]) },
+          },
+        }),
+      );
+      const resolverPath = path.join(dir, "tokens.resolver.json");
+      writeFileSync(
+        resolverPath,
+        JSON.stringify({
+          modifiers: {
+            theme: {
+              contexts: {
+                dark: [{ $ref: "./dark.tokens.json" }],
+                light: [{ $ref: "./light.tokens.json" }],
+              },
+            },
+          },
+          resolutionOrder: [{ $ref: "#/sets/typography" }, { $ref: "#/modifiers/theme" }],
+          sets: {
+            typography: {
+              sources: [{ $ref: "./typography.tokens.json" }],
+            },
+          },
+        }),
+      );
+
+      const contexts = loadContexts(resolverPath);
+
+      expect(contexts.get("light")?.get("fontSize.sm")).toStrictEqual({ unit: "px", value: 14 });
+      expect(contexts.get("dark")?.get("fontSize.sm")).toStrictEqual({ unit: "px", value: 14 });
+      expect(contexts.get("light")?.get("color.text")).toStrictEqual(color([0, 0, 0]));
+      expect(contexts.get("dark")?.get("color.text")).toStrictEqual(color([1, 1, 1]));
+    } finally {
+      rmSync(dir, { force: true, recursive: true });
+    }
+  });
+
+  test("resolutionOrder を省略しても sets と modifiers.theme を合成して読み込む", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "tokens-check-no-order-"));
+
+    try {
+      writeFileSync(
+        path.join(dir, "typography.tokens.json"),
+        JSON.stringify({
+          fontSize: {
+            sm: { $type: "dimension", $value: { unit: "px", value: 14 } },
+          },
+        }),
+      );
+      writeFileSync(
+        path.join(dir, "light.tokens.json"),
+        JSON.stringify({
+          color: {
+            text: { $type: "color", $value: color([0, 0, 0]) },
+          },
+        }),
+      );
+      const resolverPath = path.join(dir, "tokens.resolver.json");
+      writeFileSync(
+        resolverPath,
+        JSON.stringify({
+          modifiers: {
+            theme: {
+              contexts: {
+                light: [{ $ref: "./light.tokens.json" }],
+              },
+            },
+          },
+          sets: {
+            typography: {
+              sources: [{ $ref: "./typography.tokens.json" }],
+            },
+          },
+        }),
+      );
+
+      const contexts = loadContexts(resolverPath);
+
+      expect(contexts.get("light")?.get("fontSize.sm")).toStrictEqual({ unit: "px", value: 14 });
+      expect(contexts.get("light")?.get("color.text")).toStrictEqual(color([0, 0, 0]));
+    } finally {
+      rmSync(dir, { force: true, recursive: true });
+    }
+  });
+
+  test("存在しないセット参照や未対応の resolutionOrder 参照は例外を投げる", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "tokens-check-invalid-"));
+
+    try {
+      writeFileSync(
+        path.join(dir, "light.tokens.json"),
+        JSON.stringify({
+          color: {
+            text: { $type: "color", $value: color([0, 0, 0]) },
+          },
+        }),
+      );
+      const missingSetPath = path.join(dir, "missing-set.resolver.json");
+      writeFileSync(
+        missingSetPath,
+        JSON.stringify({
+          modifiers: {
+            theme: {
+              contexts: {
+                light: [{ $ref: "./light.tokens.json" }],
+              },
+            },
+          },
+          resolutionOrder: [{ $ref: "#/sets/missing" }, { $ref: "#/modifiers/theme" }],
+          sets: {},
+        }),
+      );
+
+      expect(() => loadContexts(missingSetPath)).toThrow(
+        "resolutionOrder の参照先セットが見つからない: #/sets/missing",
+      );
+
+      const unsupportedRefPath = path.join(dir, "unsupported.resolver.json");
+      writeFileSync(
+        unsupportedRefPath,
+        JSON.stringify({
+          modifiers: {
+            theme: {
+              contexts: {
+                light: [{ $ref: "./light.tokens.json" }],
+              },
+            },
+          },
+          resolutionOrder: [{ $ref: "#/modifiers/density" }, { $ref: "#/modifiers/theme" }],
+        }),
+      );
+
+      expect(() => loadContexts(unsupportedRefPath)).toThrow(
+        "未対応の resolutionOrder 参照: #/modifiers/density",
+      );
+    } finally {
+      rmSync(dir, { force: true, recursive: true });
+    }
   });
 });

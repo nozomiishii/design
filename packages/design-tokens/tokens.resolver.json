@@ -1,9 +1,13 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
   "version": "2025.10",
-  "name": "dev design tokens",
-  "description": "Figma Variables のモード別エクスポートを束ねる DTCG リゾルバ",
-  "resolutionOrder": [{ "$ref": "#/modifiers/theme" }],
+  "name": "design tokens",
+  "description": "テーマ共通トークンと Figma Variables のモード別エクスポートを束ねる DTCG リゾルバ",
+  "sets": {
+    "typography": {
+      "sources": [{ "$ref": "./tokens/typography.tokens.json" }]
+    }
+  },
   "modifiers": {
     "theme": {
       "contexts": {
@@ -11,5 +15,6 @@
         "dark": [{ "$ref": "./tokens/dark.tokens.json" }]
       }
     }
-  }
+  },
+  "resolutionOrder": [{ "$ref": "#/sets/typography" }, { "$ref": "#/modifiers/theme" }]
 }

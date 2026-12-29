@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { FlatTokens } from "./tokens-check";
+import type { FlatTokens, TokenValue } from "./tokens-check";
 import { renderTokensSection, replaceGeneratedSection } from "./generate-design-md";
 
 const color = (hex: string) => ({
@@ -22,6 +22,43 @@ describe("renderTokensSection", () => {
         "| トークン | dark | light |",
         "| --- | --- | --- |",
         "| `color.text` | #EEEEEE | #111111 |",
+      ].join("\n"),
+    );
+  });
+
+  test("色以外のトークン値（フォント・寸法・数値）も表形式で出力する", () => {
+    const contexts = new Map<string, FlatTokens>([
+      [
+        "light",
+        new Map<string, TokenValue>([
+          ["fontFamily.sans", ["Hiragino Sans", "sans-serif"]],
+          ["fontSize.sm", { unit: "px", value: 14 }],
+          ["fontWeight.regular", 400],
+        ]),
+      ],
+    ]);
+
+    expect(renderTokensSection(contexts)).toBe(
+      [
+        "| トークン | light |",
+        "| --- | --- |",
+        "| `fontFamily.sans` | Hiragino Sans, sans-serif |",
+        "| `fontSize.sm` | 14px |",
+        "| `fontWeight.regular` | 400 |",
+      ].join("\n"),
+    );
+  });
+
+  test("値に含まれるパイプ記号を Markdown テーブル用にエスケープする", () => {
+    const contexts = new Map<string, FlatTokens>([
+      ["light", new Map<string, TokenValue>([["fontFamily.custom", ["Foo|Bar", "sans-serif"]]])],
+    ]);
+
+    expect(renderTokensSection(contexts)).toBe(
+      [
+        "| トークン | light |",
+        "| --- | --- |",
+        "| `fontFamily.custom` | Foo\\|Bar, sans-serif |",
       ].join("\n"),
     );
   });

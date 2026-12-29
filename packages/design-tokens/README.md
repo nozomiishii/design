@@ -11,8 +11,9 @@ Figma Variables（light / dark モード）
 figma-export.tokens.json（単一ファイル。モードは $extensions.mode に入る）
   │ CI（Design Tokens Sync）が分割・再生成して PR ブランチにコミット
   ▼
-tokens/light.tokens.json, tokens/dark.tokens.json（標準形式の DTCG 2025.10）
-  │ tokens.resolver.json が束ねる
+tokens/light.tokens.json, tokens/dark.tokens.json（色などテーマ別）
+tokens/typography.tokens.json（テーマ非依存。Git で直接管理）
+  │ tokens.resolver.json が sets と modifiers.theme で束ねる
   │ pnpm build で生成
   ├─► generated/tokens.css（CSS 変数。:root と [data-theme="dark"]）
   ├─► generated/tailwind-theme.css（Tailwind CSS v4 の @theme）
@@ -28,6 +29,7 @@ tokens/light.tokens.json, tokens/dark.tokens.json（標準形式の DTCG 2025.10
 
 - `@nozomiishii/design-tokens/tokens.css`: CSS 変数本体（`:root` と `[data-theme="dark"]`）
 - `@nozomiishii/design-tokens/tailwind-theme.css`: Tailwind CSS v4 向けの `@theme` 定義
+- `@nozomiishii/design-tokens/typography.tokens.json`: テーマ非依存のタイポグラフィトークン JSON（Storybook の `<Typeset />` などで値を再利用する用途）
 - トークン値の一覧と利用ルールは [DESIGN.md](DESIGN.md) を参照する。
 
 ## TokensBrücke の設定
@@ -74,10 +76,13 @@ pnpm import:figma <エクスポートフォルダ>      # 公式エクスポー�
 
 ## トークンを増やすとき
 
-- Figma Variables に `light` / `dark` 両方の値を追加する。
+- テーマ（light / dark）で値が変わるトークンは Figma Variables に両方の値を追加する。
   - 片方のモードだけに追加すると `pnpm lint` で失敗する。
+- タイポグラフィなどテーマ非依存のトークンは `tokens/typography.tokens.json` のように別ファイルへ置き、`tokens.resolver.json` の `sets` と `resolutionOrder` で束ねる。
+  - `light.tokens.json` / `dark.tokens.json` に入れると Figma 同期（`split-figma-push.ts`）で上書きされるため混ぜない。
 - テキストと背景の組を増やしたら `src/tokens-check.ts` の `CONTRAST_PAIRS` に追加する。
-- `color.*` 以外の新しいグループを追加したら、`terrazzo.config.ts` の `tailwind` プラグインの `theme` 設定に足す。
+- 新しいトークングループを追加したら、`terrazzo.config.ts` の `tailwind` プラグインの `theme` 設定に足す。
+  - テーマ非依存のグループは `css` プラグインの dark permutation の `exclude` にも足す（`[data-theme="dark"]` への重複出力を防ぐため）。
 
 ## 公式エクスポート（予備）
 

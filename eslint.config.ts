@@ -1,6 +1,11 @@
 import { defineConfig, node } from "@nozomiishii/config/eslint";
 
 export default defineConfig([
+  {
+    ignores: ["packages/components/**"],
+    name: "design/components-package",
+  },
+
   ...node(),
 
   {

@@ -4,7 +4,11 @@ packages:
 # 依存パッケージのライフサイクルスクリプトの許可リスト
 allowBuilds:
   esbuild: true # config inspector のビルド
+  lightningcss: true # @tailwindcss/vite 用
   unrs-resolver: true # @nozomiishii/config → eslint-import-resolver-typescript | eslint 実行に必要
+
+publicHoistPattern:
+  - "*storybook*"
 
 # 自前パッケージは待たず即取り込みたいので除外する。
 minimumReleaseAgeExclude:

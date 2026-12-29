@@ -1,0 +1,37 @@
+import { Meta, Title, Typeset } from "@storybook/addon-docs/blocks";
+import tokens from "@nozomiishii/design-tokens/typography.tokens.json";
+import * as TypographyStories from "./typography.stories";
+
+<Meta of={TypographyStories} />
+
+export const formatFontFamily = (families) =>
+  families.map((name) => (name.includes(" ") ? `"${name}"` : name)).join(", ");
+
+export const fontSizes = Object.values(tokens.fontSize).map(
+  (token) => `${token.$value.value}${token.$value.unit}`,
+);
+
+export const sampleText =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 あいうえお 漢字の読みやすさ";
+
+<Title>Typography</Title>
+
+`@nozomiishii/design-tokens` のタイポグラフィトークンから生成したタイプスケール。
+
+## Sans
+
+<Typeset
+  fontFamily={formatFontFamily(tokens.fontFamily.sans.$value)}
+  fontSizes={fontSizes}
+  fontWeight={tokens.fontWeight.regular.$value}
+  sampleText={sampleText}
+/>
+
+## Mono
+
+<Typeset
+  fontFamily={formatFontFamily(tokens.fontFamily.mono.$value)}
+  fontSizes={fontSizes}
+  fontWeight={tokens.fontWeight.regular.$value}
+  sampleText={sampleText}
+/>

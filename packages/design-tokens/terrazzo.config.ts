@@ -25,6 +25,7 @@ export default defineConfig({
           prepare: (contents) => `:root {\n${contents}\n}`,
         },
         {
+          exclude: ["fontFamily.**", "fontSize.**", "fontWeight.**", "lineHeight.**"],
           input: { theme: "dark" },
           prepare: (contents) => `[data-theme='dark'] {\n${contents}\n}`,
         },
@@ -35,6 +36,10 @@ export default defineConfig({
       template: templatePath,
       theme: {
         color: ["color.**"],
+        font: ["fontFamily.**"],
+        "font-weight": ["fontWeight.**"],
+        leading: ["lineHeight.**"],
+        text: ["fontSize.**"],
       },
     }),
   ],

@@ -13,6 +13,7 @@ mise run setup
 - 設計判断や運用方針の一覧: [docs/README.md](docs/README.md)
 - トークン基盤の使い方・同期設定・運用ルール: [packages/design-tokens/README.md](packages/design-tokens/README.md)
 - トークン値と利用ルール: [packages/design-tokens/DESIGN.md](packages/design-tokens/DESIGN.md)
+- 共通コンポーネントパッケージと Storybook・VRT の運用: [packages/components/README.md](packages/components/README.md)
 
 ## 公開リポジトリに置かないもの
 

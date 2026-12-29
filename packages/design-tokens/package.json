@@ -8,7 +8,8 @@
   "type": "module",
   "exports": {
     "./tokens.css": "./generated/tokens.css",
-    "./tailwind-theme.css": "./generated/tailwind-theme.css"
+    "./tailwind-theme.css": "./generated/tailwind-theme.css",
+    "./typography.tokens.json": "./tokens/typography.tokens.json"
   },
   "scripts": {
     "build": "tz build && tsx src/generate-design-md.ts && pnpm --workspace-root exec oxfmt packages/design-tokens/generated",
