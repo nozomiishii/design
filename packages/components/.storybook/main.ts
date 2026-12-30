@@ -6,7 +6,7 @@ export default defineMain({
   framework: "@storybook/react-vite",
   stories: [
     {
-      directory: "../src",
+      directory: "./docs",
       files: "**/*.mdx",
     },
     ...baseMain.stories,

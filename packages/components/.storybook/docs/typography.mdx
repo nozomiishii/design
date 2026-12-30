@@ -1,8 +1,7 @@
 import { Meta, Title, Typeset } from "@storybook/addon-docs/blocks";
 import tokens from "@nozomiishii/design-tokens/typography.tokens.json";
-import * as TypographyStories from "./typography.stories";
 
-<Meta of={TypographyStories} />
+<Meta title="Typography" />
 
 export const formatFontFamily = (families) =>
   families.map((name) => (name.includes(" ") ? `"${name}"` : name)).join(", ");
