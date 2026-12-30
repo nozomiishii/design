@@ -73,6 +73,12 @@ jobs:
       - name: Build Storybook
         run: pnpm --filter @nozomiishii/components storybook:build
 
+      - name: Dry-run Cloudflare deploy
+        working-directory: packages/components/.storybook
+        env:
+          CF_SEND_TELEMETRY: "false"
+        run: pnpm exec cf deploy ../storybook-static --dry-run
+
   storybook-test:
     needs: changes
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.src == 'true'
@@ -84,10 +90,23 @@ jobs:
     secrets:
       OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 
+  storybook-preview:
+    needs: changes
+    # 公開リポジトリのため fork PR では OP_SERVICE_ACCOUNT_TOKEN を使わないよう除外する
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.changes.outputs.src == 'true'
+    permissions:
+      contents: read # storybook-preview ワークフローの checkout に必要
+      pull-requests: write # PR に Storybook のプレビュー URL をコメントするため
+    uses: nozomiishii/config/.github/workflows/storybook-preview.yaml@b88e03bda23ec649c45d25d228cb8461a075c55c # v1.5.0
+    with:
+      working-directory: packages/components
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+
   required:
     # name 変更時は infra 側の required_status_checks も更新する
     name: Components CI / required
-    needs: [changes, check, storybook-test]
+    needs: [changes, check, storybook-test, storybook-preview]
     if: always()
     runs-on: ubuntu-slim
     timeout-minutes: 5

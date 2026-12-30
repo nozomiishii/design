@@ -1,0 +1,35 @@
+name: Components CD
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "packages/components/**"
+      - "!packages/components/**/*.md"
+      - "packages/design-tokens/**"
+      - ".github/workflows/components-cd.yaml"
+      - "mise.toml"
+      - "mise.lock"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "package.json"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  storybook-deploy:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    permissions:
+      contents: read # storybook-deploy ワークフローの checkout に必要
+    uses: nozomiishii/config/.github/workflows/storybook-deploy.yaml@b88e03bda23ec649c45d25d228cb8461a075c55c # v1.5.0
+    with:
+      working-directory: packages/components
+      verify-url: https://design-storybook.nozomiishii.workers.dev/
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
