@@ -2,7 +2,6 @@
   "name": "@nozomiishii/components",
   "version": "0.1.0",
   "private": true,
-  "description": "複数プロジェクトで共有する UI コンポーネントパッケージ",
   "license": "MIT",
   "author": "Nozomi Ishii",
   "type": "module",
