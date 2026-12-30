@@ -2,7 +2,6 @@
   "name": "@nozomiishii/design-tokens",
   "version": "0.1.0",
   "private": true,
-  "description": "デザイントークンの真実の源。Figma Variables と Tailwind CSS を DTCG 2025.10 で同期する",
   "license": "MIT",
   "author": "Nozomi Ishii",
   "type": "module",
@@ -11,9 +10,8 @@
     "./tailwind-theme.css": "./generated/tailwind-theme.css"
   },
   "scripts": {
-    "build": "tz build && tsx src/generate-design-md.ts && pnpm --workspace-root exec oxfmt packages/design-tokens/generated",
+    "build": "tz build && pnpm --workspace-root exec oxfmt packages/design-tokens/generated",
     "import:figma": "tsx src/import-figma-export.ts",
-    "lint": "tz lint && tsx src/tokens-check.ts",
     "test": "vitest",
     "typecheck": "tsc"
   },

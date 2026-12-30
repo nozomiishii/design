@@ -18,7 +18,7 @@
     "build": "pnpm -r build",
     "format": "pnpm oxfmt . --check",
     "format:fix": "pnpm oxfmt .",
-    "lint": "eslint .",
+    "lint": "eslint --max-warnings=0 .",
     "lint:md": "pnpm remark .",
     "oxfmt": "oxfmt",
     "remark": "remark --silently-ignore --no-stdout --quiet",
@@ -28,6 +28,7 @@
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@nozomiishii/config": "1.4.1",
+    "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "oxfmt": "0.84.0",
     "remark-cli": "12.0.1"

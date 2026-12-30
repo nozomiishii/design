@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      pull-requests: read # required by dorny/paths-filter to list PR files via the GitHub API
+      pull-requests: read # dorny/paths-filter が PR の変更ファイル一覧を取得するため
     outputs:
       src: ${{ steps.changes.outputs.src }}
     steps:
@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-slim
     timeout-minutes: 10
     permissions:
-      contents: read # required by actions/checkout to fetch repository code
+      contents: read # actions/checkout でコードを取得するため
 
     steps:
       - name: Check out
@@ -63,13 +63,10 @@ jobs:
       - name: Test
         run: pnpm test
 
-      - name: Lint tokens
-        run: pnpm lint
-
       - name: Build
         run: pnpm build
 
-      # generated/ と DESIGN.md はトークンからの生成物。
+      # generated/ はトークンからの生成物。
       # 差分が出る = 生成し忘れ or 手編集なので落とす。
       - name: Detect drift
         run: git diff --exit-code

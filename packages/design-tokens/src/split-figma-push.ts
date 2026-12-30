@@ -75,5 +75,5 @@ if (isMain) {
     writeFileSync(destination, `${JSON.stringify(tokens, undefined, 2)}\n`);
     console.warn(`✔ ${destination}`);
   }
-  console.warn("次: pnpm lint && pnpm build で検査と生成を実行");
+  console.warn("次: pnpm build で生成物を更新");
 }
