@@ -4,12 +4,12 @@ import { setHapticSwitchLabel } from "./haptic";
 // display:none は切り替え自体が効かなくなる可能性があるため使わず、
 // 2px の箱に overflow:hidden で収め、opacity:0 + pointer-events:none で
 // 視覚・操作・レイアウト・スクロールへ影響しない形にする。
-// ラベル内の文言もこの箱の中に収まり、画面には出ない。
+// data-comment-ui を付け、コメントモードのタップ横取り対象から外す。
 export function HapticSwitch() {
   return (
     <label
       aria-hidden="true"
-      htmlFor="ptr-haptic-switch"
+      data-comment-ui
       ref={setHapticSwitchLabel}
       style={{
         bottom: 0,
@@ -22,10 +22,9 @@ export function HapticSwitch() {
         width: 2,
       }}
     >
-      更新確定の触覚フィードバック
       <input
         aria-hidden="true"
-        id="ptr-haptic-switch"
+        className="ptr-haptic-switch-input"
         ref={(el) => {
           if (el) {
             el.setAttribute("switch", "");

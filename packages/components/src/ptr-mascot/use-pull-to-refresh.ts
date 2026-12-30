@@ -62,7 +62,7 @@ export function usePullToRefresh(opts: {
         return;
       }
 
-      if ((e.target as HTMLElement | null)?.closest("textarea, input")) {
+      if ((e.target as null | { closest?: HTMLElement["closest"] })?.closest?.("textarea, input")) {
         return;
       }
 
