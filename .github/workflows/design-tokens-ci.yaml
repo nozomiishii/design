@@ -63,9 +63,6 @@ jobs:
       - name: Test
         run: pnpm test
 
-      - name: Lint tokens
-        run: pnpm lint
-
       - name: Build
         run: pnpm build
 

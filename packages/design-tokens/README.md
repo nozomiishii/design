@@ -21,7 +21,7 @@ tokens/typography.tokens.json（テーマ非依存。Git で直接管理）
 ```
 
 デザイナーの作業は「Figma でプラグインを開いて Push to server を押す」だけ。
-分割・トークン検査・再生成は `Design Tokens Sync` が実行して PR ブランチへコミットする。`Design Tokens CI` は PR 上のテスト・lint・生成物の差分検知を担う。
+分割と再生成は `Design Tokens Sync` が実行して PR ブランチへコミットする。`Design Tokens CI` は PR 上のテストと再ビルドによる生成物の差分検知を担う。
 
 ## 使い方
 
@@ -65,10 +65,8 @@ Push to server で GitHub PR を選び、次の項目を設定する。
 ## トークンを増やすとき
 
 - テーマ（light / dark）で値が変わるトークンは Figma Variables に両方の値を追加する。
-  - 片方のモードだけに追加すると `pnpm lint` で失敗する。
 - タイポグラフィなどテーマ非依存のトークンは `tokens/typography.tokens.json` のように別ファイルへ置き、`tokens.resolver.json` の `sets` と `resolutionOrder` で束ねる。
   - `light.tokens.json` / `dark.tokens.json` に入れると Figma 同期（`split-figma-push.ts`）で上書きされるため混ぜない。
-- テキストと背景の組を増やしたら `src/tokens-check.ts` の `CONTRAST_PAIRS` に追加する。
 - 新しいトークングループを追加したら、`terrazzo.config.ts` の `tailwind` プラグインの `theme` 設定に足す。
   - テーマ非依存のグループは `css` プラグインの dark permutation の `exclude` にも足す（`[data-theme="dark"]` への重複出力を防ぐため）。
 

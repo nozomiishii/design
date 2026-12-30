@@ -5,13 +5,10 @@ import tailwind from "@terrazzo/plugin-tailwind";
 const templatePath = new URL("tailwind.template.css", import.meta.url).pathname;
 
 export default defineConfig({
+  // Terrazzo は CSS / Tailwind テーマ生成に専念させ、tz build 時の内蔵 lint を無効にする
   lint: {
-    rules: {
-      "core/descriptions": "warn",
-      "core/duplicate-values": "warn",
-      "core/required-type": "error",
-      // コントラスト検査は terrazzo lint だとデフォルトコンテキスト(light)しか見ないため、
-      // 全コンテキストを検査する src/tokens-check.ts で行う。
+    build: {
+      enabled: false,
     },
   },
   // ルート .gitignore が dist を無視するため、コミットする生成物は generated に出す

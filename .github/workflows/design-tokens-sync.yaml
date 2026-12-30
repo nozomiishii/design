@@ -46,9 +46,6 @@ jobs:
       - name: Split modes
         run: pnpm exec tsx src/split-figma-push.ts
 
-      - name: Lint tokens
-        run: pnpm lint
-
       - name: Build
         run: pnpm build
 

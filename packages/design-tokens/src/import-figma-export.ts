@@ -79,7 +79,7 @@ function runEntrypoint(): void {
     copyFileSync(plan.source, plan.destination);
     console.warn(`✔ ${plan.source} → ${plan.destination}`);
   }
-  console.warn("次: pnpm lint && pnpm build で検査と生成を実行");
+  console.warn("次: pnpm build で生成物を更新");
 }
 
 runEntrypoint();
