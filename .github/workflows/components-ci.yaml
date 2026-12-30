@@ -78,7 +78,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.src == 'true'
     permissions:
       contents: read # storybook-test ワークフローの checkout に必要
-    uses: nozomiishii/config/.github/workflows/storybook-test.yaml@dac3e251b78a065f5f58fe6a79206f4c333ac74c # v1.4.1
+    uses: nozomiishii/config/.github/workflows/storybook-test.yaml@b88e03bda23ec649c45d25d228cb8461a075c55c # v1.5.0
     with:
       working-directory: packages/components
     secrets:
