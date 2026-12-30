@@ -1,3 +1,4 @@
+import mascotWaving from "./assets/mascot-waving-cycle.webp";
 import { SpeechBubble } from "./speech-bubble";
 
 // プルトゥリフレッシュのしきい値と、離したあとの保持高さ。
@@ -8,12 +9,12 @@ export const PTR_HOLD = 68;
 export type PtrPhase = "idle" | "pulling" | "ready" | "refreshing";
 
 // プルトゥリフレッシュのマスコット表示。手を振っているアニメーション
-// 画像を円形に切り抜く。キャラ自体の動きは画像素材が担い、CSS で画像
-// 全体を揺らすことはしない。
+// WebP (mascot-waving-cycle.webp) を直接 import して円形に切り抜く。
+// キャラ自体の動きは画像素材が担い、CSS で画像全体を揺らすことは
+// しない。
 //
-// マスコット画像はこのパッケージに含めない。利用側が用意した画像の
-// URL を `mascotImageSrc` prop で渡す。素材の背景は透過を前提とし、
-// 円の背景色は付けず、透過のままページの背景の上に直接置く。
+// 素材の背景は透過済みで、円の背景色は付けず、透過のままページの
+// 背景の上に直接置く。
 //
 // 出方は「ひょっこり」: マスコット行はコンテナの下端に固定高さ
 // (PTR_HOLD) で控え、引っ張る量 (しきい値 PTR_THRESHOLD までの進捗) に
@@ -28,18 +29,7 @@ export type PtrPhase = "idle" | "pulling" | "ready" | "refreshing";
 // 持たず、各ページの先頭に置くかどうかは利用側が決める。
 //
 // 枠色 (丸枠・吹き出し枠) は中立色であるフレーム色 #1A1718 で固定する。
-export function PtrMascot({
-  mascotImageSrc,
-  phase,
-  pullHeight,
-}: {
-  /**
-  手を振るマスコット画像の URL。背景透過の画像を渡す。
-  */
-  mascotImageSrc: string;
-  phase: PtrPhase;
-  pullHeight: number;
-}) {
+export function PtrMascot({ phase, pullHeight }: { phase: PtrPhase; pullHeight: number }) {
   let ariaLabel: string | undefined;
   let bubbleText = "最新化するよ〜";
 
@@ -80,7 +70,7 @@ export function PtrMascot({
             alt=""
             className="size-full object-cover"
             height={48}
-            src={mascotImageSrc}
+            src={mascotWaving}
             width={48}
           />
         </span>

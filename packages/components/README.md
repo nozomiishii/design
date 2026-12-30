@@ -4,7 +4,7 @@
 
 ## コンポーネント
 
-- `src/ptr-mascot/`: 引っ張ると手を振るマスコットが出るプルトゥリフレッシュ表示（`PtrMascot`）。表示だけを担い、引っ張り判定は `usePullToRefresh` フック（スクロール量の取得は `getScrollTop` で利用側が渡す）と組み合わせる。マスコット画像はパッケージに含めず、利用側が用意した画像の URL を `mascotImageSrc` prop で渡す。Storybook ではサンプル画像で、確定状態（Ready / Refreshing）を確認できる。
+- `src/ptr-mascot/`: 引っ張ると手を振るマスコットが出るプルトゥリフレッシュ表示（`PtrMascot`）。表示だけを担い、引っ張り判定は `usePullToRefresh` フック（スクロール量の取得は `getScrollTop` で利用側が渡す）と組み合わせる。マスコット画像（手を振るアニメーション WebP）は `src/ptr-mascot/assets/` に同梱し、コンポーネントが直接 import して表示する。Storybook でも本物のマスコットで、確定状態（Ready / Refreshing）を確認できる。
 
 ## VRT の運用
 
