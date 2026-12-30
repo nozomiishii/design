@@ -16,8 +16,7 @@ tokens/typography.tokens.json（テーマ非依存。Git で直接管理）
   │ tokens.resolver.json が sets と modifiers.theme で束ねる
   │ pnpm build で生成
   ├─► generated/tokens.css（CSS 変数。:root と [data-theme="dark"]）
-  ├─► generated/tailwind-theme.css（Tailwind CSS v4 の @theme）
-  └─► DESIGN.md の値セクション（AI・人向け。ルールは手書き）
+  └─► generated/tailwind-theme.css（Tailwind CSS v4 の @theme）
 ```
 
 デザイナーの作業は「Figma でプラグインを開いて Push to server を押す」だけ。
@@ -29,7 +28,7 @@ tokens/typography.tokens.json（テーマ非依存。Git で直接管理）
 
 - `@nozomiishii/design-tokens/tokens.css`: CSS 変数本体（`:root` と `[data-theme="dark"]`）
 - `@nozomiishii/design-tokens/tailwind-theme.css`: Tailwind CSS v4 向けの `@theme` 定義
-- トークン値の一覧と利用ルールは [DESIGN.md](DESIGN.md) を参照する。
+- 利用ルールと生成ファイルへの直接リンクは [DESIGN.md](DESIGN.md) を参照する。
 
 ## TokensBrücke の設定
 
@@ -53,9 +52,9 @@ Push to server で GitHub PR を選び、次の項目を設定する。
 
 ## 運用ルール
 
-- トークンの値変更は普段 Figma から TokensBrücke で行う。AI や人が `tokens/` を直接変更する PR を出す場合は、再生成した `generated/` と `DESIGN.md` も一緒にコミットする。
+- トークンの値変更は普段 Figma から TokensBrücke で行う。AI や人が `tokens/` を直接変更する PR を出す場合は、再生成した `generated/` も一緒にコミットする。
 - `figma-export.tokens.json` は同期用の中間ファイルのため、手で編集せず Figma の TokensBrücke から更新する。
-- `generated/` と `DESIGN.md` の値セクションは生成物のため、手で編集せず `pnpm build` で再生成する。
+- `generated/` は生成物のため、手で編集せず `pnpm build` で再生成する。
   - 再生成し忘れや手編集による差分は `Design Tokens CI` で検知して失敗させる。設計の詳細は [トークン生成物の管理](../../docs/トークン生成物の管理.md) を参照する。
 - Figma のモード名は `light` / `dark` にする。
 - [Tokens Studio](https://tokens.studio/) 独自の記法（数式や色の加工に使う `modify` など）は持ち込まない。

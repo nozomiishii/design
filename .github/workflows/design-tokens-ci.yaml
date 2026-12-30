@@ -66,7 +66,7 @@ jobs:
       - name: Build
         run: pnpm build
 
-      # generated/ と DESIGN.md はトークンからの生成物。
+      # generated/ はトークンからの生成物。
       # 差分が出る = 生成し忘れ or 手編集なので落とす。
       - name: Detect drift
         run: git diff --exit-code

@@ -11,7 +11,7 @@
     "./tailwind-theme.css": "./generated/tailwind-theme.css"
   },
   "scripts": {
-    "build": "tz build && tsx src/generate-design-md.ts && pnpm --workspace-root exec oxfmt packages/design-tokens/generated",
+    "build": "tz build && pnpm --workspace-root exec oxfmt packages/design-tokens/generated",
     "import:figma": "tsx src/import-figma-export.ts",
     "test": "vitest",
     "typecheck": "tsc"
