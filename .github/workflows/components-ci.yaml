@@ -34,6 +34,7 @@ jobs:
               - '.github/workflows/components-ci.yaml'
               - 'eslint.config.ts'
               - 'oxfmt.config.ts'
+              - 'tsconfig.json'
               - 'mise.toml'
               - 'mise.lock'
               - 'pnpm-lock.yaml'
