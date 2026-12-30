@@ -2,7 +2,6 @@
   "name": "@nozomiishii/design-tokens",
   "version": "0.1.0",
   "private": true,
-  "description": "デザイントークンの真実の源。Figma Variables と Tailwind CSS を DTCG 2025.10 で同期する",
   "license": "MIT",
   "author": "Nozomi Ishii",
   "type": "module",
