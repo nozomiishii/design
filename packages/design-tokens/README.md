@@ -29,7 +29,6 @@ tokens/typography.tokens.json（テーマ非依存。Git で直接管理）
 
 - `@nozomiishii/design-tokens/tokens.css`: CSS 変数本体（`:root` と `[data-theme="dark"]`）
 - `@nozomiishii/design-tokens/tailwind-theme.css`: Tailwind CSS v4 向けの `@theme` 定義
-- `@nozomiishii/design-tokens/typography.tokens.json`: テーマ非依存のタイポグラフィトークン JSON（Storybook の `<Typeset />` などで値を再利用する用途）
 - トークン値の一覧と利用ルールは [DESIGN.md](DESIGN.md) を参照する。
 
 ## TokensBrücke の設定
