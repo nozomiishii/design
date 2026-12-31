@@ -27,7 +27,7 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     permissions:
       contents: read # storybook-deploy ワークフローの checkout に必要
-    uses: nozomiishii/config/.github/workflows/storybook-deploy.yaml@b88e03bda23ec649c45d25d228cb8461a075c55c # v1.5.0
+    uses: nozomiishii/config/.github/workflows/storybook-deploy.yaml@b4c3d4e7f8a2524f7503168ea529ce14a1f2cda7 # v1.5.1
     with:
       working-directory: packages/components
       verify-url: https://design-storybook.nozomiishii.workers.dev/

@@ -84,7 +84,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.src == 'true'
     permissions:
       contents: read # storybook-test ワークフローの checkout に必要
-    uses: nozomiishii/config/.github/workflows/storybook-test.yaml@b88e03bda23ec649c45d25d228cb8461a075c55c # v1.5.0
+    uses: nozomiishii/config/.github/workflows/storybook-test.yaml@b4c3d4e7f8a2524f7503168ea529ce14a1f2cda7 # v1.5.1
     with:
       working-directory: packages/components
     secrets:
@@ -92,12 +92,11 @@ jobs:
 
   storybook-preview:
     needs: changes
-    # storybook-preview.yaml が同一リポジトリ PR 前提のため fork PR はスキップする。reusable 側へ統一予定: https://github.com/nozomiishii/config/issues/3281
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.changes.outputs.src == 'true'
+    if: github.event_name == 'pull_request' && needs.changes.outputs.src == 'true'
     permissions:
       contents: read # storybook-preview ワークフローの checkout に必要
       pull-requests: write # PR に Storybook のプレビュー URL をコメントするため
-    uses: nozomiishii/config/.github/workflows/storybook-preview.yaml@b88e03bda23ec649c45d25d228cb8461a075c55c # v1.5.0
+    uses: nozomiishii/config/.github/workflows/storybook-preview.yaml@b4c3d4e7f8a2524f7503168ea529ce14a1f2cda7 # v1.5.1
     with:
       working-directory: packages/components
     secrets:
