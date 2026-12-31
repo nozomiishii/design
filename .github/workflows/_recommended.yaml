@@ -21,4 +21,4 @@ jobs:
       contents: read # actions/checkout でコードを取得するため
       pull-requests: write # write: revert PR タイトル整形、read: PR タイトル検証と変更ファイル一覧取得
       actions: read # zizmor の監査と参照ワークフローの解決に必要
-    uses: nozomiishii/config/.github/workflows/recommended.yaml@b88e03bda23ec649c45d25d228cb8461a075c55c # v1.5.0
+    uses: nozomiishii/config/.github/workflows/recommended.yaml@b4c3d4e7f8a2524f7503168ea529ce14a1f2cda7 # v1.5.1
