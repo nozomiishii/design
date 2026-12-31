@@ -38,7 +38,7 @@ function TypographyScale() {
 
 const meta = preview.meta({
   component: TypographyScale,
-  title: "Typography",
+  title: "Foundations/Typography",
 });
 
 export default meta;

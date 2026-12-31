@@ -48,7 +48,7 @@ const meta = preview.meta({
     },
   },
   component: PullToRefreshStage,
-  title: "PullToRefresh",
+  title: "Components/PullToRefresh",
 });
 
 export default meta;
