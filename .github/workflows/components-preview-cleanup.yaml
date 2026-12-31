@@ -15,8 +15,6 @@ permissions: {}
 
 jobs:
   cloudflare-preview-cleanup:
-    # 公開リポジトリのため fork PR では OP_SERVICE_ACCOUNT_TOKEN を使わないよう除外する
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read # cloudflare-preview-cleanup ワークフローの checkout に必要
     uses: nozomiishii/config/.github/workflows/cloudflare-preview-cleanup.yaml@b88e03bda23ec649c45d25d228cb8461a075c55c # v1.5.0

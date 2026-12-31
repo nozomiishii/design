@@ -92,7 +92,7 @@ jobs:
 
   storybook-preview:
     needs: changes
-    # 公開リポジトリのため fork PR では OP_SERVICE_ACCOUNT_TOKEN を使わないよう除外する
+    # storybook-preview.yaml が同一リポジトリ PR 前提のため fork PR はスキップする。reusable 側へ統一予定: https://github.com/nozomiishii/config/issues/3281
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.changes.outputs.src == 'true'
     permissions:
       contents: read # storybook-preview ワークフローの checkout に必要
