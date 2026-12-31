@@ -1,0 +1,26 @@
+name: Components Preview Cleanup
+
+on:
+  pull_request:
+    types:
+      - closed
+  workflow_dispatch:
+    inputs:
+      pr-number:
+        description: "削除する preview の PR 番号"
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  cloudflare-preview-cleanup:
+    permissions:
+      contents: read # cloudflare-preview-cleanup ワークフローの checkout に必要
+    uses: nozomiishii/config/.github/workflows/cloudflare-preview-cleanup.yaml@b4c3d4e7f8a2524f7503168ea529ce14a1f2cda7 # v1.5.1
+    with:
+      working-directory: packages/components
+      workers: design-storybook
+      pr-number: ${{ inputs.pr-number }}
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}

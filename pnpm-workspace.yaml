@@ -6,6 +6,7 @@ allowBuilds:
   esbuild: true # config inspector のビルド
   lightningcss: true # @tailwindcss/vite 用
   unrs-resolver: true # @nozomiishii/config → eslint-import-resolver-typescript | eslint 実行に必要
+  workerd: false # prebuilt optional deps を使うため postinstall は不要
 
 publicHoistPattern:
   - "*storybook*"
