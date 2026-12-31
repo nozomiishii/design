@@ -1,4 +1,3 @@
-import mascotWaving from "./assets/mascot-waving-cycle.webp";
 import { DEFAULT_SPEECH_BUBBLE_COLOR, SpeechBubble } from "./speech-bubble";
 
 export const PULL_TO_REFRESH_THRESHOLD = 64;
@@ -15,11 +14,12 @@ const PHASE_COPY: Record<PullToRefreshPhase, { bubbleText: string; statusText?: 
 };
 
 export interface PullToRefreshProps {
+  imageSrc: string;
   phase: PullToRefreshPhase;
   pullHeight: number;
 }
 
-export function PullToRefresh({ phase, pullHeight }: PullToRefreshProps) {
+export function PullToRefresh({ imageSrc, phase, pullHeight }: PullToRefreshProps) {
   const { bubbleText, statusText = "" } = PHASE_COPY[phase];
   const isDragging = phase === "pulling" || phase === "ready";
   const clampedHeight = Math.max(0, pullHeight);
@@ -47,13 +47,7 @@ export function PullToRefresh({ phase, pullHeight }: PullToRefreshProps) {
           className="relative block size-12 shrink-0 overflow-hidden rounded-full"
           style={{ boxShadow: `0 0 0 2px ${DEFAULT_SPEECH_BUBBLE_COLOR}` }}
         >
-          <img
-            alt=""
-            className="size-full object-cover"
-            height={48}
-            src={mascotWaving}
-            width={48}
-          />
+          <img alt="" className="size-full object-cover" height={48} src={imageSrc} width={48} />
         </span>
         <SpeechBubble>{bubbleText}</SpeechBubble>
       </div>
