@@ -1,49 +1,40 @@
 import type { ReactNode } from "react";
+import { tv, type VariantProps } from "tailwind-variants";
 
-export const DEFAULT_SPEECH_BUBBLE_COLOR = "#1A1718";
+const speechBubble = tv({
+  defaultVariants: {
+    shadow: "md",
+    tail: "left",
+  },
+  slots: {
+    base: "relative inline-block rounded-lg border-2 border-current bg-background px-3 py-1.5 text-sm/sm font-black text-text",
+    tail: "absolute rotate-45 border-inherit bg-inherit",
+  },
+  variants: {
+    shadow: {
+      md: { base: "shadow-[3px_3px_0_currentColor]" },
+      none: { base: "shadow-none" },
+      sm: { base: "shadow-[2px_2px_0_currentColor]" },
+    },
+    tail: {
+      left: { tail: "top-1/2 left-[-7px] size-3 -translate-y-1/2 border-b-2 border-l-2" },
+      top: { tail: "-top-2 right-[17px] size-3.5 border-t-2 border-l-2" },
+    },
+  },
+});
 
-export interface SpeechBubbleProps {
+export interface SpeechBubbleProps extends VariantProps<typeof speechBubble> {
   children: ReactNode;
-  className?: string;
-  color?: string;
-  shadow?: number;
-  tail?: "left" | "top";
+  className?: string | undefined;
 }
 
-const TAIL_CLASSES = {
-  left: "top-1/2 left-[-7px] size-3 -translate-y-1/2 border-b-2 border-l-2",
-  top: "top-[-8px] right-[17px] size-3.5 border-t-2 border-l-2",
-} as const;
-
-export function SpeechBubble({
-  children,
-  className,
-  color = DEFAULT_SPEECH_BUBBLE_COLOR,
-  shadow = 3,
-  tail = "left",
-}: SpeechBubbleProps) {
-  const rootClassName = [
-    "relative inline-block rounded-lg border-2 bg-white px-3 py-1.5 text-[13px] font-black",
-    className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+export function SpeechBubble({ children, className, shadow, tail }: SpeechBubbleProps) {
+  const styles = speechBubble({ shadow, tail });
 
   return (
-    <span
-      className={rootClassName}
-      style={{
-        borderColor: color,
-        boxShadow: `${String(shadow)}px ${String(shadow)}px 0 ${color}`,
-        color,
-      }}
-    >
-      <span
-        aria-hidden="true"
-        className={`absolute rotate-45 bg-white ${TAIL_CLASSES[tail]}`}
-        style={{ borderColor: color }}
-      />
-      {children}
+    <span className={styles.base({ className })}>
+      <span aria-hidden="true" className={styles.tail()} />
+      <span className="relative">{children}</span>
     </span>
   );
 }

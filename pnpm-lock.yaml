@@ -212,6 +212,9 @@ importers:
       '@nozomiishii/design-tokens':
         specifier: workspace:*
         version: link:../design-tokens
+      tailwind-variants:
+        specifier: 4.2.2
+        version: 4.2.2
     devDependencies:
       '@nozomiishii/config':
         specifier: 1.5.1
@@ -4257,6 +4260,10 @@ packages:
     peerDependenciesMeta:
       '@eslint/css':
         optional: true
+
+  tailwind-variants@4.2.2:
+    resolution: {integrity: sha512-htKJIh52IZ6tc3KheKukFk0iWgCEbD4C9F5HjWAhAuDkOv/7kwPGyE6vyjtD+2InKmGiPRybk6DFT+NwJCs2AQ==}
+    engines: {node: '>=16.9.x', pnpm: '>=7.x'}
 
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
@@ -8636,6 +8643,8 @@ snapshots:
   tagged-tag@1.0.0: {}
 
   tailwind-csstree@0.3.3: {}
+
+  tailwind-variants@4.2.2: {}
 
   tailwindcss@4.3.5: {}
 

@@ -21,7 +21,7 @@ function PullToRefreshStage({
   phase: "ready" | "refreshing";
 }) {
   return (
-    <main className="mx-auto w-full max-w-[720px] bg-white pt-2 pb-6">
+    <main className="mx-auto w-full max-w-[720px] bg-background pt-2 pb-6">
       <PullToRefresh
         imageSrc={IMAGE_OPTIONS[image]}
         phase={phase}

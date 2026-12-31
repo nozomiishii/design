@@ -1,4 +1,5 @@
-import { DEFAULT_SPEECH_BUBBLE_COLOR, SpeechBubble } from "./speech-bubble";
+import { tv } from "tailwind-variants";
+import { SpeechBubble } from "./speech-bubble";
 
 export const PULL_TO_REFRESH_THRESHOLD = 64;
 
@@ -13,6 +14,23 @@ const PHASE_COPY: Record<PullToRefreshPhase, { bubbleText: string; statusText?: 
   refreshing: { bubbleText: "最新化してるよ…", statusText: "最新化しています" },
 };
 
+const pullToRefresh = tv({
+  slots: {
+    avatar: "relative block size-12 shrink-0 overflow-hidden rounded-full ring-2 ring-text",
+    root: "relative overflow-hidden",
+    row: "absolute inset-x-0 bottom-0 flex items-center justify-center gap-3 pt-2 pb-1",
+  },
+  variants: {
+    dragging: {
+      false: {
+        root: "transition-[height] duration-250 ease-in-out motion-reduce:transition-none",
+        row: "transition-transform duration-250 ease-in-out motion-reduce:transition-none",
+      },
+      true: {},
+    },
+  },
+});
+
 export interface PullToRefreshProps {
   imageSrc: string;
   phase: PullToRefreshPhase;
@@ -25,28 +43,23 @@ export function PullToRefresh({ imageSrc, phase, pullHeight }: PullToRefreshProp
   const clampedHeight = Math.max(0, pullHeight);
   const progress = Math.min(1, clampedHeight / PULL_TO_REFRESH_THRESHOLD);
   const translateY = ((1 - progress) * 100).toFixed(1);
+  const styles = pullToRefresh({ dragging: isDragging });
 
   return (
-    <div
-      className={`relative overflow-hidden ${isDragging ? "" : "transition-[height] duration-250 ease-in-out motion-reduce:transition-none"}`}
-      style={{ height: clampedHeight }}
-    >
+    <div className={styles.root()} style={{ height: clampedHeight }}>
       <span className="sr-only" role="status">
         {statusText}
       </span>
       {/* 閉じるときに下へ沈む遷移を見せるため行は常時マウントする。 */}
       <div
         aria-hidden="true"
-        className={`absolute inset-x-0 bottom-0 flex items-center justify-center gap-3 pt-2 pb-1 ${isDragging ? "" : "transition-transform duration-250 ease-in-out motion-reduce:transition-none"}`}
+        className={styles.row()}
         style={{
           height: PULL_TO_REFRESH_HOLD,
           transform: `translateY(${translateY}%)`,
         }}
       >
-        <span
-          className="relative block size-12 shrink-0 overflow-hidden rounded-full"
-          style={{ boxShadow: `0 0 0 2px ${DEFAULT_SPEECH_BUBBLE_COLOR}` }}
-        >
+        <span className={styles.avatar()}>
           <img alt="" className="size-full object-cover" height={48} src={imageSrc} width={48} />
         </span>
         <SpeechBubble>{bubbleText}</SpeechBubble>
