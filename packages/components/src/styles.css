@@ -1,4 +1,3 @@
 /* eslint-plugin-better-tailwindcss が packages/components 基準で tailwindcss を解決するため明示する */
 @import "tailwindcss";
 @import "@nozomiishii/design-tokens/tailwind-theme.css";
-@import "./pull-to-refresh/pull-to-refresh.css";

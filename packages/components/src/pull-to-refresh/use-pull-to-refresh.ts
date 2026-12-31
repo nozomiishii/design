@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { firePullToRefreshHaptic } from "./haptic";
 import {
   PULL_TO_REFRESH_HOLD,
   PULL_TO_REFRESH_THRESHOLD,
@@ -16,7 +15,6 @@ export interface UsePullToRefreshOptions {
   active: boolean;
   containsTarget?: (target: EventTarget | null) => boolean;
   getScrollTop: () => number;
-  onHaptic?: () => void;
   onRefresh: () => Promise<void> | void;
 }
 
@@ -24,7 +22,6 @@ export function usePullToRefresh({
   active,
   containsTarget,
   getScrollTop,
-  onHaptic = firePullToRefreshHaptic,
   onRefresh,
 }: UsePullToRefreshOptions): { phase: PullToRefreshPhase; pullHeight: number } {
   const [pullHeight, setPullHeight] = useState(0);
@@ -32,11 +29,11 @@ export function usePullToRefresh({
   const startYRef = useRef<null | number>(null);
   const phaseRef = useRef<PullToRefreshPhase>("idle");
   const holdTimerRef = useRef<null | ReturnType<typeof setTimeout>>(null);
-  const callbacksRef = useRef({ containsTarget, getScrollTop, onHaptic, onRefresh });
+  const callbacksRef = useRef({ containsTarget, getScrollTop, onRefresh });
 
   useEffect(() => {
-    callbacksRef.current = { containsTarget, getScrollTop, onHaptic, onRefresh };
-  }, [containsTarget, getScrollTop, onHaptic, onRefresh]);
+    callbacksRef.current = { containsTarget, getScrollTop, onRefresh };
+  }, [containsTarget, getScrollTop, onRefresh]);
 
   const setPullState = useCallback((height: number, nextPhase: PullToRefreshPhase) => {
     phaseRef.current = nextPhase;
@@ -160,7 +157,6 @@ export function usePullToRefresh({
         setPullState(0, "idle");
       }, REFRESH_HOLD_MS);
 
-      callbacksRef.current.onHaptic();
       void Promise.resolve(callbacksRef.current.onRefresh()).catch(() => {
         // 利用側の更新失敗は非同期未処理例外にしない。
       });

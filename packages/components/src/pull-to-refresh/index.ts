@@ -1,5 +1,3 @@
-export { HapticSwitch } from "./haptic-switch";
-
 export {
   PULL_TO_REFRESH_HOLD,
   PULL_TO_REFRESH_THRESHOLD,
