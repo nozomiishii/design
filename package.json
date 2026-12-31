@@ -20,6 +20,7 @@
     "format:fix": "pnpm oxfmt .",
     "lint": "eslint --max-warnings=0 .",
     "lint:md": "pnpm remark .",
+    "lint:secret": "secretlint \"**/*\"",
     "oxfmt": "oxfmt",
     "remark": "remark --silently-ignore --no-stdout --quiet",
     "test": "pnpm -r test",
@@ -27,11 +28,12 @@
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
-    "@nozomiishii/config": "1.5.1",
+    "@nozomiishii/config": "1.6.0",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "oxfmt": "0.84.0",
-    "remark-cli": "12.0.1"
+    "remark-cli": "12.0.1",
+    "secretlint": "15.5.0"
   },
   "devEngines": {
     "packageManager": {
