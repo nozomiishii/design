@@ -7,7 +7,7 @@ export default defineMain({
   storySorts: [
     {
       method: "alphabetical",
-      order: ["Foundations", "Components", "*"],
+      order: ["*", "Components"],
     },
   ],
 });

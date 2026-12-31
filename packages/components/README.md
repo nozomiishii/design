@@ -4,7 +4,7 @@
 
 ## コンポーネント
 
-Storybook のサイドバーは `Foundations`（タイポグラフィ・色・アイコン・シェーダーや基礎コンポーネント）を上、`Components` を下に並べる（[main.ts](./.storybook/main.ts) の `storySorts`）。各ストーリーの `title` には必ず `Foundations/...` または `Components/...` を付ける（グループ名なしの `title` は `Foundations` より上に出てしまう）。
+Storybook のサイドバーは、タイポグラフィ・色・アイコン・シェーダーなどの基礎要素を `/` なしのトップレベル（例: `title: "Typography"`）に置き、通常のコンポーネントは `Components/...` に置いて下に並べる（[main.ts](./.storybook/main.ts) の `storySorts`）。
 
 - `src/pull-to-refresh/`: 下へ引っ張って最新化するプルトゥリフレッシュ表示（`PullToRefresh`）。
   - 引っ張り判定の `usePullToRefresh` フック・吹き出しの `SpeechBubble` を含む。
