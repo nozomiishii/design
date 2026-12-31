@@ -1,5 +1,5 @@
 /* iOS でスイッチ型チェックボックスの切り替え時に触覚を鳴らすための外観指定 */
-@utility ptr-haptic-switch-input {
+@utility pull-to-refresh-haptic-switch-input {
   -webkit-appearance: switch;
   appearance: switch;
 }

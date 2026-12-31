@@ -1,12 +1,12 @@
 export { HapticSwitch } from "./haptic-switch";
 
 export {
-  PTR_HOLD,
-  PTR_THRESHOLD,
-  PtrMascot,
-  type PtrMascotProps,
-  type PtrPhase,
-} from "./ptr-mascot";
+  PULL_TO_REFRESH_HOLD,
+  PULL_TO_REFRESH_THRESHOLD,
+  PullToRefresh,
+  type PullToRefreshPhase,
+  type PullToRefreshProps,
+} from "./pull-to-refresh";
 
 export { SpeechBubble, type SpeechBubbleProps } from "./speech-bubble";
 

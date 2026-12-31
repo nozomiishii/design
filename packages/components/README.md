@@ -4,7 +4,7 @@
 
 ## コンポーネント
 
-- `src/ptr-mascot/`: 引っ張ると手を振るマスコットが出るプルトゥリフレッシュ表示（`PtrMascot`）。引っ張り判定の `usePullToRefresh` フック・触覚フィードバック用の `HapticSwitch`（アプリルートに 1 つ配置し、`src/styles.css` を読み込む）・吹き出しの `SpeechBubble` を含む。マスコット画像（手を振るアニメーション WebP）は `src/ptr-mascot/assets/` に同梱している。
+- `src/pull-to-refresh/`: 下へ引っ張って最新化するプルトゥリフレッシュ表示（`PullToRefresh`）。引っ張り判定の `usePullToRefresh` フック・触覚フィードバック用の `HapticSwitch`（アプリルートに 1 つ配置し、`src/styles.css` を読み込む）・吹き出しの `SpeechBubble` を含む。マスコット画像（手を振るアニメーション WebP）は `src/pull-to-refresh/assets/` に同梱している。
 
 ## VRT の運用
 

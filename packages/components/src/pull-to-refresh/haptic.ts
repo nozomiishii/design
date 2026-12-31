@@ -1,6 +1,6 @@
 const hapticSwitchState: { element: HTMLLabelElement | null } = { element: null };
 
-export function firePullRefreshHaptic(): void {
+export function firePullToRefreshHaptic(): void {
   try {
     if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
       navigator.vibrate(10);
@@ -17,7 +17,13 @@ export function firePullRefreshHaptic(): void {
   }
 }
 
-export function registerHapticSwitchLabel(element: HTMLLabelElement): () => void {
+export function registerHapticSwitchLabel(
+  element: HTMLLabelElement | null,
+): (() => void) | undefined {
+  if (!element) {
+    return;
+  }
+
   hapticSwitchState.element = element;
 
   return () => {

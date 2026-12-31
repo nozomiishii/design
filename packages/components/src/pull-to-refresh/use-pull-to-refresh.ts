@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { firePullRefreshHaptic } from "./haptic";
-import { PTR_HOLD, PTR_THRESHOLD, type PtrPhase } from "./ptr-mascot";
+import { firePullToRefreshHaptic } from "./haptic";
+import {
+  PULL_TO_REFRESH_HOLD,
+  PULL_TO_REFRESH_THRESHOLD,
+  type PullToRefreshPhase,
+} from "./pull-to-refresh";
 
-const PTR_MAX = 84;
+const PULL_TO_REFRESH_MAX = 84;
 const PULL_DAMPING = 0.55;
 const SCROLL_TOP_TOLERANCE = 2;
 const DRAG_ACTIVATE_PX = 8;
@@ -20,13 +24,13 @@ export function usePullToRefresh({
   active,
   containsTarget,
   getScrollTop,
-  onHaptic = firePullRefreshHaptic,
+  onHaptic = firePullToRefreshHaptic,
   onRefresh,
-}: UsePullToRefreshOptions): { phase: PtrPhase; pullHeight: number } {
+}: UsePullToRefreshOptions): { phase: PullToRefreshPhase; pullHeight: number } {
   const [pullHeight, setPullHeight] = useState(0);
-  const [phase, setPhase] = useState<PtrPhase>("idle");
+  const [phase, setPhase] = useState<PullToRefreshPhase>("idle");
   const startYRef = useRef<null | number>(null);
-  const phaseRef = useRef<PtrPhase>("idle");
+  const phaseRef = useRef<PullToRefreshPhase>("idle");
   const holdTimerRef = useRef<null | ReturnType<typeof setTimeout>>(null);
   const callbacksRef = useRef({ containsTarget, getScrollTop, onHaptic, onRefresh });
 
@@ -34,30 +38,26 @@ export function usePullToRefresh({
     callbacksRef.current = { containsTarget, getScrollTop, onHaptic, onRefresh };
   }, [containsTarget, getScrollTop, onHaptic, onRefresh]);
 
-  const setPtr = useCallback((height: number, nextPhase: PtrPhase) => {
+  const setPullState = useCallback((height: number, nextPhase: PullToRefreshPhase) => {
     phaseRef.current = nextPhase;
     setPullHeight(height);
     setPhase(nextPhase);
   }, []);
 
   useEffect(() => {
-    if (!active) {
-      startYRef.current = null;
-
-      if (phaseRef.current !== "refreshing") {
-        setPtr(0, "idle");
-      }
-
-      return;
-    }
-
     const cancelPull = () => {
       startYRef.current = null;
 
       if (phaseRef.current !== "refreshing") {
-        setPtr(0, "idle");
+        setPullState(0, "idle");
       }
     };
+
+    if (!active) {
+      cancelPull();
+
+      return;
+    }
 
     const onTouchStart = (event: TouchEvent) => {
       if (phaseRef.current === "refreshing") {
@@ -80,9 +80,12 @@ export function usePullToRefresh({
         return;
       }
 
+      const targetElement = resolveTargetElement(event.target);
+
       if (
-        event.target instanceof Element &&
-        event.target.closest("textarea, input, select, [contenteditable]")
+        targetElement?.closest(
+          'textarea, input, select, [contenteditable]:not([contenteditable="false"])',
+        )
       ) {
         return;
       }
@@ -128,8 +131,8 @@ export function usePullToRefresh({
         event.preventDefault();
       }
 
-      const visualHeight = Math.min(PTR_MAX, delta * PULL_DAMPING);
-      setPtr(visualHeight, visualHeight >= PTR_THRESHOLD ? "ready" : "pulling");
+      const visualHeight = Math.min(PULL_TO_REFRESH_MAX, delta * PULL_DAMPING);
+      setPullState(visualHeight, visualHeight >= PULL_TO_REFRESH_THRESHOLD ? "ready" : "pulling");
     };
 
     const onTouchEnd = () => {
@@ -141,12 +144,12 @@ export function usePullToRefresh({
       }
 
       if (phaseRef.current !== "ready") {
-        setPtr(0, "idle");
+        setPullState(0, "idle");
 
         return;
       }
 
-      setPtr(PTR_HOLD, "refreshing");
+      setPullState(PULL_TO_REFRESH_HOLD, "refreshing");
 
       if (holdTimerRef.current) {
         clearTimeout(holdTimerRef.current);
@@ -154,11 +157,13 @@ export function usePullToRefresh({
 
       holdTimerRef.current = setTimeout(() => {
         holdTimerRef.current = null;
-        setPtr(0, "idle");
+        setPullState(0, "idle");
       }, REFRESH_HOLD_MS);
 
       callbacksRef.current.onHaptic();
-      void callbacksRef.current.onRefresh();
+      void Promise.resolve(callbacksRef.current.onRefresh()).catch(() => {
+        // 利用側の更新失敗は非同期未処理例外にしない。
+      });
     };
 
     addEventListener("touchstart", onTouchStart, { passive: true });
@@ -172,7 +177,7 @@ export function usePullToRefresh({
       removeEventListener("touchend", onTouchEnd);
       removeEventListener("touchcancel", cancelPull);
     };
-  }, [active, setPtr]);
+  }, [active, setPullState]);
 
   useEffect(() => {
     return () => {
@@ -186,4 +191,16 @@ export function usePullToRefresh({
   }, []);
 
   return { phase, pullHeight };
+}
+
+function resolveTargetElement(target: EventTarget | null): Element | null {
+  if (target instanceof Element) {
+    return target;
+  }
+
+  if (target instanceof Node) {
+    return target.parentElement;
+  }
+
+  return null;
 }

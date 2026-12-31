@@ -17,7 +17,7 @@ export function HapticSwitch() {
       <span className="sr-only">触覚フィードバック</span>
       <input
         aria-hidden="true"
-        className="m-0 ptr-haptic-switch-input"
+        className="m-0 pull-to-refresh-haptic-switch-input"
         id={inputId}
         ref={attachSwitchAttribute}
         tabIndex={-1}
