@@ -1,18 +1,21 @@
 # @nozomiishii/components
 
-複数プロジェクトで共有する UI コンポーネントを育てるパッケージ。現在は未公開（`private: true`）で、Storybook・Vitest ブラウザ VRT・A11y 自動検査の土台の上でコンポーネントを管理している。
+複数プロジェクトで共有する UI コンポーネントを管理するパッケージ。現在は未公開（`private: true`）で、Storybook・Vitest ブラウザ VRT・A11y 自動検査の土台の上で運用している。
 
 ## コンポーネント
 
-- `src/pull-to-refresh/`: 下へ引っ張って最新化するプルトゥリフレッシュ表示（`PullToRefresh`）。引っ張り判定の `usePullToRefresh` フック・触覚フィードバック用の `HapticSwitch`（アプリルートに 1 つ配置し、`src/styles.css` を読み込む）・吹き出しの `SpeechBubble` を含む。マスコット画像（手を振るアニメーション WebP）は `src/pull-to-refresh/assets/` に同梱している。
+- `src/pull-to-refresh/`: 下へ引っ張って最新化するプルトゥリフレッシュ表示（`PullToRefresh`）。
+  - 引っ張り判定の `usePullToRefresh` フック・触覚フィードバック用の `HapticSwitch`・吹き出しの `SpeechBubble` を含む。
+  - `HapticSwitch` を使うときはアプリルートに 1 つ配置し、`src/styles.css` を読み込む。
+  - マスコット画像（手を振るアニメーション WebP）は `src/pull-to-refresh/assets/` に同梱している。
 
 ## VRT の運用
 
 Storybook・Vitest・A11y・VRT の共通設定は [@nozomiishii/config の Storybook・Vitest ガイド](https://github.com/nozomiishii/config/blob/main/docs/storybook.ja.md) を使う。
 
 - OS 差でスクリーンショットがずれるため、基準画像（`-screenshots/*.png`）の更新は CI（`Components CI` の `storybook-test` ジョブ）に任せる。
-- ローカルで動作確認のために生成した `-screenshots/` はコミットせず削除する。
-- アニメーション WebP / GIF は撮影が安定しないため、`.storybook/vitest.setup.ts` で撮影直前に WebP / GIF 画像を先頭フレームの静止画へ差し替える。Storybook の通常表示ではアニメーションのまま表示される。
+- ローカルで動作確認のために生成・更新した `-screenshots/*.png` はコミットせず元に戻す。
+- アニメーション WebP / GIF は撮影が安定しないため、[vitest.config.ts](./vitest.config.ts) で Chromium の Blink 設定（`imageAnimationPolicy=2`）を指定してテスト実行時だけ先頭フレームで静止させる。Storybook の通常表示ではアニメーションのまま表示される。
 
 ## Storybook の配信
 
