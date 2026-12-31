@@ -1,70 +1,50 @@
 import mascotWaving from "./assets/mascot-waving-cycle.webp";
-import { SpeechBubble } from "./speech-bubble";
+import { DEFAULT_SPEECH_BUBBLE_COLOR, SpeechBubble } from "./speech-bubble";
 
-// プルトゥリフレッシュのしきい値と、離したあとの保持高さ。
 export const PTR_THRESHOLD = 64;
 
 export const PTR_HOLD = 68;
 
 export type PtrPhase = "idle" | "pulling" | "ready" | "refreshing";
 
-// プルトゥリフレッシュのマスコット表示。手を振っているアニメーション
-// WebP (mascot-waving-cycle.webp) を直接 import して円形に切り抜く。
-// キャラ自体の動きは画像素材が担い、CSS で画像全体を揺らすことは
-// しない。
-//
-// 素材の背景は透過済みで、円の背景色は付けず、透過のままページの
-// 背景の上に直接置く。
-//
-// 出方は「ひょっこり」: マスコット行はコンテナの下端に固定高さ
-// (PTR_HOLD) で控え、引っ張る量 (しきい値 PTR_THRESHOLD までの進捗) に
-// 連動して下からせり上がってくる。進捗 0 では行全体がコンテナの下に
-// 隠れ、しきい値到達で全体が出てくる。離して更新が始まったら出たまま
-// 手を振り、終わって高さが戻ると下へ沈んで隠れる。引っ張り中は高さ・
-// せり上がりとも指に追従させるためトランジションを切り、離したあと
-// だけ滑らかに動かす。
-//
-// 引っ張り判定は操作側の責務で、この部品は pullHeight / phase を
-// 受けて表示だけを担う。配置もこの部品の責務ではない: 位置固定は
-// 持たず、各ページの先頭に置くかどうかは利用側が決める。
-//
-// 枠色 (丸枠・吹き出し枠) は中立色であるフレーム色 #1A1718 で固定する。
-export function PtrMascot({ phase, pullHeight }: { phase: PtrPhase; pullHeight: number }) {
-  let ariaLabel: string | undefined;
-  let bubbleText = "最新化するよ〜";
+const PHASE_COPY: Record<PtrPhase, { bubbleText: string; statusText?: string }> = {
+  idle: { bubbleText: "最新化するよ〜" },
+  pulling: { bubbleText: "最新化するよ〜" },
+  ready: { bubbleText: "離すと最新化するよ！", statusText: "離すと最新化します" },
+  refreshing: { bubbleText: "最新化してるよ…", statusText: "最新化しています" },
+};
 
-  if (phase === "refreshing") {
-    ariaLabel = "最新化しています";
-    bubbleText = "最新化してるよ…";
-  } else if (phase === "ready") {
-    ariaLabel = "離すと最新化します";
-    bubbleText = "離すと最新化するよ！";
-  }
+export interface PtrMascotProps {
+  phase: PtrPhase;
+  pullHeight: number;
+}
+
+export function PtrMascot({ phase, pullHeight }: PtrMascotProps) {
+  const { bubbleText, statusText = "" } = PHASE_COPY[phase];
+  const isDragging = phase === "pulling" || phase === "ready";
+  const progress = Math.max(0, Math.min(1, pullHeight / PTR_THRESHOLD));
+  const translateY = ((1 - progress) * 100).toFixed(1);
 
   return (
     <div
-      aria-label={ariaLabel}
-      aria-live="polite"
-      className="relative overflow-hidden"
-      style={{
-        height: `${String(pullHeight)}px`,
-        transition: phase === "pulling" || phase === "ready" ? "none" : "height 0.25s ease",
-      }}
+      className={`relative overflow-hidden ${isDragging ? "" : "transition-[height] duration-250 ease-in-out motion-reduce:transition-none"}`}
+      style={{ height: pullHeight }}
     >
-      {/* 行は常時マウントする (高さ 0・進捗 0 では overflow と
-          translateY で完全に見えない)。閉じるときに即座にアンマウント
-          すると沈む動きが見えなくなるため。 */}
+      <span className="sr-only" role="status">
+        {statusText}
+      </span>
+      {/* 閉じるときに下へ沈む遷移を見せるため行は常時マウントする。 */}
       <div
-        className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-3 pt-2 pb-1"
+        aria-hidden="true"
+        className={`absolute inset-x-0 bottom-0 flex items-center justify-center gap-3 pt-2 pb-1 ${isDragging ? "" : "transition-transform duration-250 ease-in-out motion-reduce:transition-none"}`}
         style={{
-          height: `${String(PTR_HOLD)}px`,
-          transform: `translateY(${((1 - Math.min(1, pullHeight / PTR_THRESHOLD)) * 100).toFixed(1)}%)`,
-          transition: phase === "pulling" || phase === "ready" ? "none" : "transform 0.25s ease",
+          height: PTR_HOLD,
+          transform: `translateY(${translateY}%)`,
         }}
       >
         <span
-          className="relative block size-12 shrink-0 overflow-hidden rounded-full ring-2"
-          style={{ ["--tw-ring-color" as string]: "#1A1718" }}
+          className="relative block size-12 shrink-0 overflow-hidden rounded-full"
+          style={{ boxShadow: `0 0 0 2px ${DEFAULT_SPEECH_BUBBLE_COLOR}` }}
         >
           <img
             alt=""
@@ -74,7 +54,7 @@ export function PtrMascot({ phase, pullHeight }: { phase: PtrPhase; pullHeight: 
             width={48}
           />
         </span>
-        <SpeechBubble>{bubbleText}</SpeechBubble>
+        <SpeechBubble color={DEFAULT_SPEECH_BUBBLE_COLOR}>{bubbleText}</SpeechBubble>
       </div>
     </div>
   );

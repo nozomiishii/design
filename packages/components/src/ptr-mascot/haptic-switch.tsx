@@ -1,39 +1,32 @@
-import { setHapticSwitchLabel } from "./haptic";
+import { useId } from "react";
+import { registerHapticSwitchLabel } from "./haptic";
 
-// 隠しスイッチの常駐要素 (アプリのルートに1つだけ置く)。
-// display:none は切り替え自体が効かなくなる可能性があるため使わず、
-// 2px の箱に overflow:hidden で収め、opacity:0 + pointer-events:none で
-// 視覚・操作・レイアウト・スクロールへ影響しない形にする。
-// data-comment-ui を付け、コメントモードのタップ横取り対象から外す。
+// iOS のスイッチ触覚を鳴らすための隠しスイッチ（アプリルートに 1 つ配置する）。
+// display:none では切り替えが効かない環境があるため、2px の透明ボックスに収める。
 export function HapticSwitch() {
+  const inputId = useId();
+
   return (
     <label
       aria-hidden="true"
-      data-comment-ui
-      ref={setHapticSwitchLabel}
-      style={{
-        bottom: 0,
-        height: 2,
-        left: 0,
-        opacity: 0,
-        overflow: "hidden",
-        pointerEvents: "none",
-        position: "fixed",
-        width: 2,
-      }}
+      className="pointer-events-none fixed bottom-0 left-0 size-0.5 overflow-hidden opacity-0"
+      data-comment-ui=""
+      htmlFor={inputId}
+      ref={registerHapticSwitchLabel}
     >
+      <span className="sr-only">触覚フィードバック</span>
       <input
         aria-hidden="true"
-        className="ptr-haptic-switch-input"
-        ref={(el) => {
-          if (el) {
-            el.setAttribute("switch", "");
-          }
-        }}
-        style={{ margin: 0 }}
+        className="m-0 ptr-haptic-switch-input"
+        id={inputId}
+        ref={attachSwitchAttribute}
         tabIndex={-1}
         type="checkbox"
       />
     </label>
   );
+}
+
+function attachSwitchAttribute(element: HTMLInputElement | null): void {
+  element?.setAttribute("switch", "");
 }

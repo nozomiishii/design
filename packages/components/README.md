@@ -1,10 +1,10 @@
 # @nozomiishii/components
 
-複数プロジェクトで共有する UI コンポーネントを育てるパッケージ。現在は未公開（`private: true`）で、Storybook・Vitest ブラウザ VRT・A11y 自動検査の土台と Typography の確認ページから始めている。
+複数プロジェクトで共有する UI コンポーネントを育てるパッケージ。現在は未公開（`private: true`）で、Storybook・Vitest ブラウザ VRT・A11y 自動検査の土台の上でコンポーネントを管理している。
 
 ## コンポーネント
 
-- `src/ptr-mascot/`: 引っ張ると手を振るマスコットが出るプルトゥリフレッシュ表示（`PtrMascot`）。表示だけを担い、引っ張り判定は `usePullToRefresh` フック（スクロール量の取得は `getScrollTop` で利用側が渡す）と組み合わせる。マスコット画像（手を振るアニメーション WebP）は `src/ptr-mascot/assets/` に同梱し、コンポーネントが直接 import して表示する。Storybook でも本物のマスコットで、確定状態（Ready / Refreshing）を確認できる。
+- `src/ptr-mascot/`: 引っ張ると手を振るマスコットが出るプルトゥリフレッシュ表示（`PtrMascot`）。引っ張り判定の `usePullToRefresh` フック・触覚フィードバック用の `HapticSwitch`（アプリルートに 1 つ配置し、`src/styles.css` を読み込む）・吹き出しの `SpeechBubble` を含む。マスコット画像（手を振るアニメーション WebP）は `src/ptr-mascot/assets/` に同梱している。
 
 ## VRT の運用
 
@@ -12,7 +12,7 @@ Storybook・Vitest・A11y・VRT の共通設定は [@nozomiishii/config の Stor
 
 - OS 差でスクリーンショットがずれるため、基準画像（`-screenshots/*.png`）の更新は CI（`Components CI` の `storybook-test` ジョブ）に任せる。
 - ローカルで動作確認のために生成した `-screenshots/` はコミットせず削除する。
-- 無限ループするアニメーション画像（アニメーション WebP / GIF）は撮影が安定しないため、`.storybook/vitest.setup.ts` でテスト実行中だけ先頭フレームの静止画に差し替える。Storybook の通常表示ではアニメーションのまま表示される。
+- アニメーション WebP / GIF は撮影が安定しないため、`.storybook/vitest.setup.ts` で撮影直前に WebP / GIF 画像を先頭フレームの静止画へ差し替える。Storybook の通常表示ではアニメーションのまま表示される。
 
 ## Storybook の配信
 

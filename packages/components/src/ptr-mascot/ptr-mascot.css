@@ -1,9 +1,5 @@
-/* HapticSwitch の隠しスイッチにスイッチ外観を与えるルール。
-   iOS のスイッチ型チェックボックス (appearance: switch) を切り替えると
-   システム側の触覚が鳴る仕様が触覚フィードバックの前提になるため、
-   このルールが無いと HapticSwitch はただのチェックボックスになり
-   触覚が発生しない。 */
+/* iOS でスイッチ型チェックボックスの切り替え時に触覚を鳴らすための外観指定 */
 @utility ptr-haptic-switch-input {
-  appearance: switch;
   -webkit-appearance: switch;
+  appearance: switch;
 }

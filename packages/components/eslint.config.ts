@@ -44,16 +44,4 @@ export default defineConfig([
   }),
   storybook(),
   prettier(),
-
-  // HapticSwitch のラベルは aria-hidden の隠し要素で、プログラムから
-  // 切り替えるためだけに置く。利用者が読むテキストは意図的に持たせず、
-  // 正本どおりラベルで input を包む構造にするため、accessible text の
-  // 要求だけをこのファイルに限って無効化する。
-  {
-    files: ["src/ptr-mascot/haptic-switch.tsx"],
-    name: "components/ptr-mascot/haptic-switch",
-    rules: {
-      "jsx-a11y-x/label-has-associated-control": "off",
-    },
-  },
 ]);
