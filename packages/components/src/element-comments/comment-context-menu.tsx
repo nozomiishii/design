@@ -23,6 +23,17 @@ const actionButtonStyles = tv({
   },
 });
 
+const dialogStyles = tv({
+  base: "outline-none",
+  variants: {
+    anchored: {
+      false:
+        "fixed top-1/2 left-1/2 w-60 origin-top -translate-1/2 animate-ec-context-pop motion-reduce:animate-none",
+      true: "",
+    },
+  },
+});
+
 export function CommentContextMenu({
   anchor,
   comment,
@@ -78,9 +89,19 @@ export function CommentContextMenu({
   const role = useRole(floating.context, { role: "dialog" });
   const { getFloatingProps } = useInteractions([dismiss, role]);
 
+  const actionCard = (
+    <MenuActionCard
+      actionButtonRef={actionButtonRef}
+      comment={comment}
+      error={error}
+      isPending={isPending}
+      onToggleResolved={onToggleResolved}
+    />
+  );
+
   return (
     <FloatingOverlay
-      className="fixed inset-0 z-90 bg-[#55555a]/10 backdrop-blur-[10px] select-none"
+      className="fixed inset-0 z-90 bg-[#55555a]/10 backdrop-blur-[10px] select-none [-webkit-touch-callout:none] **:select-none **:[-webkit-touch-callout:none]"
       data-comment-context-menu=""
       data-comment-ui=""
       lockScroll
@@ -92,53 +113,39 @@ export function CommentContextMenu({
         outsideElementsInert
         visuallyHiddenDismiss="メニューを閉じる"
       >
-        {anchor ? (
-          <div
-            aria-label="コメントのメニュー"
-            aria-modal="true"
-            className="outline-none"
-            ref={setFloatingElement}
-            style={{
-              ...floating.floatingStyles,
-              width: `min(${String(anchor.width)}px, calc(100vw - 32px))`,
-            }}
-            {...getFloatingProps()}
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none origin-bottom-right scale-[1.03]"
-            >
-              <div className="box-border ec-context-pop rounded-[20px] bg-white p-2.5 shadow-[0_18px_44px_rgba(26,23,24,0.38)]">
-                <CommentUnitCard comment={comment} isStaticTime />
+        <div
+          aria-label="コメントのメニュー"
+          aria-modal="true"
+          className={dialogStyles({ anchored: Boolean(anchor) })}
+          ref={setFloatingElement}
+          style={
+            anchor
+              ? {
+                  ...floating.floatingStyles,
+                  width: `min(${String(anchor.width)}px, calc(100vw - 32px))`,
+                }
+              : undefined
+          }
+          {...getFloatingProps()}
+        >
+          {anchor ? (
+            <>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none origin-bottom-right scale-[1.03]"
+              >
+                <div className="box-border origin-top animate-ec-context-pop rounded-[20px] bg-white p-2.5 shadow-[0_18px_44px_rgba(26,23,24,0.38)] motion-reduce:animate-none">
+                  <CommentUnitCard comment={comment} />
+                </div>
               </div>
-            </div>
-            <div className="mt-2 ml-auto w-60 max-w-full ec-context-pop">
-              <MenuActionCard
-                actionButtonRef={actionButtonRef}
-                comment={comment}
-                error={error}
-                isPending={isPending}
-                onToggleResolved={onToggleResolved}
-              />
-            </div>
-          </div>
-        ) : (
-          <div
-            aria-label="コメントのメニュー"
-            aria-modal="true"
-            className="fixed top-1/2 left-1/2 w-60 ec-context-pop -translate-1/2 outline-none"
-            ref={setFloatingElement}
-            {...getFloatingProps()}
-          >
-            <MenuActionCard
-              actionButtonRef={actionButtonRef}
-              comment={comment}
-              error={error}
-              isPending={isPending}
-              onToggleResolved={onToggleResolved}
-            />
-          </div>
-        )}
+              <div className="mt-2 ml-auto w-60 max-w-full origin-top animate-ec-context-pop motion-reduce:animate-none">
+                {actionCard}
+              </div>
+            </>
+          ) : (
+            actionCard
+          )}
+        </div>
       </FloatingFocusManager>
     </FloatingOverlay>
   );

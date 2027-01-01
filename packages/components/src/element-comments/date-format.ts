@@ -1,36 +1,29 @@
-const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"] as const;
+const DATE_KEY_FORMATTER = new Intl.DateTimeFormat("sv-SE");
+const DATE_DIVIDER_FORMATTER = new Intl.DateTimeFormat("ja-JP", {
+  day: "numeric",
+  month: "long",
+  weekday: "short",
+});
+const TIME_FORMATTER = new Intl.DateTimeFormat("ja-JP", {
+  hour: "2-digit",
+  hour12: false,
+  minute: "2-digit",
+});
 
 export function dateKeyOf(iso: string): string {
-  const date = new Date(iso);
-
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-
-  return `${String(date.getFullYear())}-${String(date.getMonth())}-${String(date.getDate())}`;
+  return formatIfValid(iso, DATE_KEY_FORMATTER);
 }
 
 export function formatDateDivider(iso: string): string {
-  const date = new Date(iso);
-
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-
-  const weekday = WEEKDAYS[date.getDay()] ?? "";
-
-  return `${String(date.getMonth() + 1)}月${String(date.getDate())}日（${weekday}）`;
+  return formatIfValid(iso, DATE_DIVIDER_FORMATTER);
 }
 
 export function formatTimeOnly(iso: string): string {
+  return formatIfValid(iso, TIME_FORMATTER);
+}
+
+function formatIfValid(iso: string, formatter: Intl.DateTimeFormat): string {
   const date = new Date(iso);
 
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-
-  return `${hours}:${minutes}`;
+  return Number.isNaN(date.getTime()) ? "" : formatter.format(date);
 }

@@ -1,7 +1,6 @@
 import { Fragment, type KeyboardEvent, type PointerEvent, useEffect, useRef } from "react";
 import { tv } from "tailwind-variants";
 import type { ElementComment } from "./adapter";
-import { clearWindowSelection, triggerLightHaptic } from "./browser-utils";
 import { dateKeyOf, formatDateDivider, formatTimeOnly } from "./date-format";
 import { ReplicaPreview } from "./replica-preview";
 
@@ -20,38 +19,28 @@ export interface ContextMenuRequest {
   comment: ElementComment;
 }
 
-const timestampStyles = tv({
-  base: "pb-[9px] text-[12px]/[1.4] whitespace-nowrap tabular-nums",
+const itemStyles = tv({
+  base: "cursor-pointer p-0 select-none [-webkit-touch-callout:none] **:select-none **:[-webkit-touch-callout:none]",
   variants: {
-    staticColor: {
-      false: "ec-comment-muted",
-      true: "text-[#6e6a65]",
+    focused: {
+      true: "-m-2.5 animate-ec-focus-pulse rounded-[20px] bg-[#0d99ff]/9 p-2.5 motion-reduce:animate-none motion-reduce:shadow-[0_0_0_2px_rgba(13,153,255,0.45)]",
     },
   },
 });
 
-export function CommentUnitCard({
-  comment,
-  isStaticTime = false,
-}: {
-  comment: ElementComment;
-  isStaticTime?: boolean;
-}) {
+export function CommentUnitCard({ comment }: { comment: ElementComment }) {
   return (
     <>
       <div aria-hidden="true">
         <ReplicaPreview html={comment.replica} />
       </div>
       <div className="mt-[5px] flex items-end justify-end gap-2">
-        {isStaticTime ? (
-          <span className={timestampStyles({ staticColor: true })}>
-            {formatTimeOnly(comment.createdAt)}
-          </span>
-        ) : (
-          <time className={timestampStyles({ staticColor: false })} dateTime={comment.createdAt}>
-            {formatTimeOnly(comment.createdAt)}
-          </time>
-        )}
+        <time
+          className="pb-[9px] text-[12px]/[1.4] whitespace-nowrap text-[#6e6a65] tabular-nums transition-colors duration-260"
+          dateTime={comment.createdAt}
+        >
+          {formatTimeOnly(comment.createdAt)}
+        </time>
         <div className="box-border w-fit max-w-[78%] rounded-[16px_6px_16px_16px] bg-[#f5f5f3] px-4 py-2.5 text-left text-[14px]/[1.65] wrap-anywhere whitespace-pre-wrap text-[#1a1718]">
           {comment.text}
         </div>
@@ -81,11 +70,11 @@ export function DateDividedCommentList({
         return (
           <Fragment key={comment.id}>
             {shouldShowDivider ? (
-              <div className="mt-[22px] mb-3.5 text-center text-[13.5px]/normal font-medium ec-comment-muted first:mt-2">
+              <div className="mt-[22px] mb-3.5 text-center text-[13.5px]/normal font-medium text-[#6e6a65] transition-colors duration-260 first:mt-2">
                 {formatDateDivider(comment.createdAt)}
               </div>
             ) : null}
-            <div data-comment-anchor={comment.id}>
+            <div className="mb-10 last:mb-0" data-comment-anchor={comment.id}>
               <CommentListItem
                 comment={comment}
                 isHighlighted={comment.id === focusCommentId}
@@ -127,28 +116,19 @@ function CommentListItem({
     pressTimerRef.current = null;
   };
 
-  useEffect(() => {
-    const element = itemRef.current;
-
-    if (!element) {
-      return;
-    }
-
-    const preventSelect = (event: Event) => {
-      event.preventDefault();
-    };
-
-    element.addEventListener("selectstart", preventSelect);
-
-    return () => {
-      element.removeEventListener("selectstart", preventSelect);
+  useEffect(
+    () => () => {
       clearPressTimer();
-    };
-  }, []);
+    },
+    [],
+  );
 
   const triggerLongPress = () => {
-    clearWindowSelection();
-    triggerLightHaptic();
+    getSelection()?.removeAllRanges();
+
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(10);
+    }
 
     const rect = itemRef.current?.getBoundingClientRect();
     onLongPress({
@@ -211,7 +191,7 @@ function CommentListItem({
 
   return (
     <div
-      className="cursor-pointer p-0 select-none"
+      className={itemStyles({ focused: isHighlighted })}
       data-comment-item=""
       data-focused={isHighlighted ? "true" : undefined}
       onClick={handleClick}
