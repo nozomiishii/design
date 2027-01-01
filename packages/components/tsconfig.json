@@ -4,7 +4,7 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "lib": ["DOM", "DOM.Iterable", "ES2025", "ESNext.Disposable"],
-    "types": ["vite/client", "node"]
+    "types": ["vite/client", "vite-plugin-glsl/ext", "node"]
   },
   "include": ["**/*.ts", "**/*.tsx", ".storybook/**/*.ts", ".storybook/**/*.tsx"],
   "exclude": ["node_modules", "dist", "storybook-static"]

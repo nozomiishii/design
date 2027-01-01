@@ -1,6 +1,8 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { tv } from "tailwind-variants";
-import { FULLSCREEN_VERTEX_SHADER } from "./glsl-common";
+import fullscreenVertexShader from "./fullscreen.vert";
+
+export const STATIC_FRAME_TIME = 2.4;
 
 export interface ShaderCanvasProps {
   alpha?: boolean | undefined;
@@ -87,7 +89,7 @@ export function ShaderCanvas({
       return scheduleGlFailure(setHasGlFailed);
     }
 
-    const vertexShader = compileShader(gl, gl.VERTEX_SHADER, FULLSCREEN_VERTEX_SHADER);
+    const vertexShader = compileShader(gl, gl.VERTEX_SHADER, fullscreenVertexShader);
     const fragShader = compileShader(gl, gl.FRAGMENT_SHADER, fragmentShader);
 
     if (!vertexShader || !fragShader) {
