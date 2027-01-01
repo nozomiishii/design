@@ -1,0 +1,26 @@
+/* 要素コメントのカスタムアニメーション定義（本体スタイルは Tailwind 側で記述） */
+@theme {
+  --animate-ec-focus-pulse: ec-focus-pulse 1.3s ease-in-out 2;
+  --animate-ec-context-pop: ec-context-pop 0.18s ease-out;
+}
+
+@keyframes ec-focus-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(13, 153, 255, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(13, 153, 255, 0.16);
+  }
+}
+
+@keyframes ec-context-pop {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
