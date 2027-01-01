@@ -6,6 +6,8 @@
 
 Storybook のサイドバーは、タイポグラフィ・色・アイコン・シェーダーなどの基礎要素を `/` なしのトップレベル（例: `title: "Typography"`）に置き、通常のコンポーネントは `Components/...` に置いて下に並べる（[main.ts](./.storybook/main.ts) の `storySorts`）。
 
+- `src/shaders/`: WebGL シェーダー描画の共通基盤（`ShaderCanvas`）と虹色エフェクト一式（`IridescentSurface`・`IridescentFill`・`IridescentBorder`・`IridescentFrame`）。
+  - WebGL が使えない環境向けの CSS フォールバックを使うため、`src/styles.css` を読み込む。
 - `src/pull-to-refresh/`: 下へ引っ張って最新化するプルトゥリフレッシュ表示（`PullToRefresh`）。
   - 引っ張り判定の `usePullToRefresh` フック・吹き出しの `SpeechBubble` を含む。
   - 画像は `imageSrc` prop で渡す。同梱しているマスコット画像（手を振るアニメーション WebP）を使いたいときは `src/pull-to-refresh/mascot.ts` の `PULL_TO_REFRESH_MASCOT_IMAGE` を渡す。
