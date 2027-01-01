@@ -17,7 +17,7 @@ jobs:
   cloudflare-preview-cleanup:
     permissions:
       contents: read # cloudflare-preview-cleanup ワークフローの checkout に必要
-    uses: nozomiishii/config/.github/workflows/cloudflare-preview-cleanup.yaml@b1a8fd07cbda6793bd33a389dc1fe55ea2af0706 # v1.6.0
+    uses: nozomiishii/config/.github/workflows/_cloudflare-preview-cleanup.yaml@ea02e58f7b88547ced4bf13dafbf5edb5c797186 # v1.8.0
     with:
       working-directory: packages/components
       workers: design-storybook
