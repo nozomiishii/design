@@ -6,7 +6,7 @@
 
 Storybook のサイドバーは、タイポグラフィ・色・アイコン・シェーダーなどの基礎要素を `/` なしのトップレベル（例: `title: "Typography"`）に置き、通常のコンポーネントは `Components/...` に置いて下に並べる（[main.ts](./.storybook/main.ts) の `storySorts`）。
 
-- `src/shaders/`: WebGL シェーダー描画の共通基盤（`ShaderCanvas`）と虹色エフェクト一式（`IridescentSurface`・`IridescentFill`・`IridescentBorder`・`IridescentFrame`）。
+- `src/shaders/`: WebGL シェーダー描画の共通基盤（`ShaderCanvas`）と虹色シェーダー素材（`IridescentSurface`）、共通 GLSL 部品（`fullscreen.vert`・`palette.glsl`・`fbm.glsl`）。
   - GLSL は `.vert` / `.frag` / `.glsl` ファイルに分離し、`vite-plugin-glsl` で読み込む（共通関数は `.glsl` を `#include` で取り込む）。
   - WebGL が使えない環境向けの CSS フォールバックを使うため、`src/styles.css` を読み込む。
 - `src/pull-to-refresh/`: 下へ引っ張って最新化するプルトゥリフレッシュ表示（`PullToRefresh`）。
