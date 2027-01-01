@@ -218,6 +218,9 @@ importers:
       '@nozomiishii/design-tokens':
         specifier: workspace:*
         version: link:../design-tokens
+      css-selector-generator:
+        specifier: 3.9.5
+        version: 3.9.5
       dompurify:
         specifier: 3.5.2
         version: 3.5.2
@@ -2615,6 +2618,9 @@ packages:
   cross-spawn@7.1.2:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
+
+  css-selector-generator@3.9.5:
+    resolution: {integrity: sha512-jtKMdYX8rY7wPPaC+hv+prZnZGYfyLHBx4bLJMrY0qbp6SUx0sXw2TaXxCJ/4fe3uck4oOoI7oBLu4YyibLuxQ==}
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
@@ -6953,6 +6959,8 @@ snapshots:
       path-key: 3.1.1
       shebang-command: 2.0.0
       which: 2.0.2
+
+  css-selector-generator@3.9.5: {}
 
   csstype@3.2.4: {}
 

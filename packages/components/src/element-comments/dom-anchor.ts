@@ -1,32 +1,32 @@
+import { getCssSelector } from "css-selector-generator";
 import type { ElementComment } from "./adapter";
 
 const FINGERPRINT_MAX_LENGTH = 80;
+const NORMALIZED_MATCH_MIN_LENGTH = 4;
 const PARTIAL_MATCH_MIN_LENGTH = 8;
-const REORDER_MATCH_MIN_LENGTH = 4;
 const NON_BLOCK_DISPLAYS = new Set(["contents", "inline", "none"]);
+
+interface TextCandidate {
+  element: HTMLElement;
+  fp: string;
+}
 
 export function cleanElementClone(element: HTMLElement): HTMLElement {
   const clone = element.cloneNode(true) as HTMLElement;
-  clone.classList.remove("commentable", "c-selected");
+  clone.classList.remove("c-selected");
 
   for (const selected of clone.querySelectorAll(".c-selected")) {
     selected.classList.remove("c-selected");
   }
 
-  delete clone.dataset.cid;
-  clone.removeAttribute("id");
-
-  for (const commentUi of clone.querySelectorAll("[data-comment-ui], .c-badge")) {
+  for (const commentUi of clone.querySelectorAll("[data-comment-ui]")) {
     commentUi.remove();
   }
 
+  clone.removeAttribute("id");
+
   for (const node of clone.querySelectorAll("[id]")) {
     node.removeAttribute("id");
-  }
-
-  for (const node of clone.querySelectorAll<HTMLElement>("[data-cid]")) {
-    delete node.dataset.cid;
-    node.classList.remove("commentable");
   }
 
   for (const anchor of clone.querySelectorAll("a")) {
@@ -34,6 +34,21 @@ export function cleanElementClone(element: HTMLElement): HTMLElement {
   }
 
   return clone;
+}
+
+export function createTargetSelector(element: HTMLElement, root: HTMLElement): string {
+  if (element === root || !root.contains(element)) {
+    return "";
+  }
+
+  return getCssSelector(element, {
+    blacklist: [/^\.c-selected$/],
+    combineWithinSelector: false,
+    ignoreGeneratedClassNames: true,
+    maxCandidates: 100,
+    maxCombinations: 100,
+    root,
+  });
 }
 
 export function fingerprintFromReplica(html: string | undefined): string {
@@ -60,94 +75,42 @@ export function fingerprintOf(element: Element | null): string {
 }
 
 export function isCommentUiElement(element: Element): boolean {
-  return Boolean(element.closest("[data-comment-ui], .c-badge"));
+  return Boolean(element.closest("[data-comment-ui]"));
 }
 
-export function reanchorComments(
-  rawComments: ElementComment[],
-  anchorsByCid: ReadonlyMap<string, HTMLElement>,
-): ElementComment[] {
-  if (rawComments.length === 0) {
-    return rawComments;
+export function resolveCommentAnchors(
+  root: HTMLElement,
+  comments: readonly ElementComment[],
+): Map<number, HTMLElement> {
+  const resolved = new Map<number, HTMLElement>();
+
+  if (comments.length === 0) {
+    return resolved;
   }
 
-  const isBlockish = (element: HTMLElement): boolean =>
-    !NON_BLOCK_DISPLAYS.has(getComputedStyle(element).display);
-
-  let cachedCandidates: null | { cid: string; element: HTMLElement; fp: string }[] = null;
-
+  let cachedCandidates: null | TextCandidate[] = null;
   const getCandidates = () => {
-    if (cachedCandidates) {
-      return cachedCandidates;
-    }
+    cachedCandidates ??= collectTextCandidates(root);
 
-    const list: { cid: string; element: HTMLElement; fp: string }[] = [];
-
-    for (const [cid, element] of anchorsByCid) {
-      if (isBlockish(element)) {
-        list.push({ cid, element, fp: fingerprintOf(element) });
-      }
-    }
-
-    cachedCandidates = list;
-
-    return list;
+    return cachedCandidates;
   };
 
-  const findDeepest = (isMatch: (fp: string) => boolean): null | string => {
-    let best: null | { cid: string; element: HTMLElement } = null;
+  for (const comment of comments) {
+    const target = resolveWithCandidates(root, comment, getCandidates);
 
-    for (const candidate of getCandidates()) {
-      if (!isMatch(candidate.fp)) {
-        continue;
-      }
-
-      if (!best || best.element.contains(candidate.element)) {
-        best = candidate;
-      }
+    if (target) {
+      resolved.set(comment.id, target);
     }
+  }
 
-    return best?.cid ?? null;
-  };
+  return resolved;
+}
 
-  return rawComments.map((comment) => {
-    const wantedFp = comment.fp || fingerprintFromReplica(comment.replica);
-
-    if (!wantedFp) {
-      return comment;
-    }
-
-    const directAnchor = anchorsByCid.get(comment.targetId);
-
-    if (directAnchor && isBlockish(directAnchor) && fingerprintOf(directAnchor) === wantedFp) {
-      return comment;
-    }
-
-    let matchedCid = findDeepest((fp) => fp === wantedFp);
-
-    if (!matchedCid) {
-      const normalizedWanted = normalizeForReorder(wantedFp);
-
-      if (normalizedWanted.length >= REORDER_MATCH_MIN_LENGTH) {
-        matchedCid = findDeepest((fp) =>
-          hasSameCharMultiset(normalizeForReorder(fp), normalizedWanted),
-        );
-      }
-    }
-
-    if (!matchedCid && wantedFp.length >= PARTIAL_MATCH_MIN_LENGTH) {
-      matchedCid = findDeepest(
-        (fp) =>
-          fp.length >= PARTIAL_MATCH_MIN_LENGTH && (fp.includes(wantedFp) || wantedFp.includes(fp)),
-      );
-    }
-
-    if (matchedCid) {
-      return matchedCid === comment.targetId ? comment : { ...comment, targetId: matchedCid };
-    }
-
-    return { ...comment, targetId: "" };
-  });
+export function resolveTargetElement(
+  root: HTMLElement,
+  comment: Pick<ElementComment, "fp" | "replica" | "targetId">,
+): HTMLElement | null {
+  return resolveWithCandidates(root, comment, () => collectTextCandidates(root));
 }
 
 export function serializeReplicaHtml(element: HTMLElement): string {
@@ -164,37 +127,101 @@ export function serializeReplicaHtml(element: HTMLElement): string {
   return clone.outerHTML;
 }
 
-function hasSameCharMultiset(a: string, b: string): boolean {
-  if (a.length === 0 || a.length !== b.length) {
+function collectTextCandidates(root: HTMLElement): TextCandidate[] {
+  const list: TextCandidate[] = [];
+
+  for (const node of root.querySelectorAll("*")) {
+    if (node instanceof HTMLElement && isAnchorableElement(node)) {
+      list.push({ element: node, fp: fingerprintOf(node) });
+    }
+  }
+
+  return list;
+}
+
+function findDeepestCandidate(
+  candidates: readonly TextCandidate[],
+  isMatch: (fp: string) => boolean,
+): HTMLElement | null {
+  let best: HTMLElement | null = null;
+
+  for (const candidate of candidates) {
+    if (!isMatch(candidate.fp)) {
+      continue;
+    }
+
+    if (!best || best.contains(candidate.element)) {
+      best = candidate.element;
+    }
+  }
+
+  return best;
+}
+
+function isAnchorableElement(element: HTMLElement): boolean {
+  if (isCommentUiElement(element)) {
     return false;
   }
 
-  const counts = new Map<string, number>();
-
-  for (const ch of a) {
-    counts.set(ch, (counts.get(ch) ?? 0) + 1);
-  }
-
-  for (const ch of b) {
-    const count = counts.get(ch);
-
-    if (!count) {
-      return false;
-    }
-
-    if (count === 1) {
-      counts.delete(ch);
-    } else {
-      counts.set(ch, count - 1);
-    }
-  }
-
-  return counts.size === 0;
+  return !NON_BLOCK_DISPLAYS.has(getComputedStyle(element).display);
 }
 
-function normalizeForReorder(text: string): string {
-  return text
-    .replaceAll(/v\d+(?:\.\d+)+/gi, "")
-    .replaceAll(/[\s·・,、.。:：;；'"“”‘’()（）[\]【】]/g, "")
-    .toLowerCase();
+function normalizeText(text: string): string {
+  return text.replaceAll(/[\s·・,、.。:：;；'"“”‘’()（）[\]【】]/g, "").toLowerCase();
+}
+
+function queryDirectAnchor(root: HTMLElement, selector: string): HTMLElement | null {
+  const trimmed = selector.trim();
+
+  if (!trimmed) {
+    return null;
+  }
+
+  try {
+    const match = root.querySelector(trimmed);
+
+    return match instanceof HTMLElement && isAnchorableElement(match) ? match : null;
+  } catch {
+    return null;
+  }
+}
+
+function resolveWithCandidates(
+  root: HTMLElement,
+  comment: Pick<ElementComment, "fp" | "replica" | "targetId">,
+  getCandidates: () => readonly TextCandidate[],
+): HTMLElement | null {
+  const direct = queryDirectAnchor(root, comment.targetId);
+  const wantedFp = comment.fp || fingerprintFromReplica(comment.replica);
+
+  if (!wantedFp) {
+    return direct;
+  }
+
+  const normalizedWanted = normalizeText(wantedFp);
+
+  if (direct) {
+    const directFp = fingerprintOf(direct);
+
+    if (directFp === wantedFp || normalizeText(directFp) === normalizedWanted) {
+      return direct;
+    }
+  }
+
+  const candidates = getCandidates();
+  let matched = findDeepestCandidate(candidates, (fp) => fp === wantedFp);
+
+  if (!matched && normalizedWanted.length >= NORMALIZED_MATCH_MIN_LENGTH) {
+    matched = findDeepestCandidate(candidates, (fp) => normalizeText(fp) === normalizedWanted);
+  }
+
+  if (!matched && wantedFp.length >= PARTIAL_MATCH_MIN_LENGTH) {
+    matched = findDeepestCandidate(
+      candidates,
+      (fp) =>
+        fp.length >= PARTIAL_MATCH_MIN_LENGTH && (fp.includes(wantedFp) || wantedFp.includes(fp)),
+    );
+  }
+
+  return matched ?? direct;
 }

@@ -1,58 +1,44 @@
-import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import type { ElementComment } from "./adapter";
-import { isCommentUiElement, reanchorComments } from "./dom-anchor";
+import { fingerprintOf, isCommentUiElement, resolveCommentAnchors } from "./dom-anchor";
 
 const REWIRE_DEBOUNCE_MS = 350;
-const SVG_NS = "http://www.w3.org/2000/svg";
-const BUBBLE_PATH_D =
-  "M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z";
-const NON_CONTAINER_TAGS = new Set([
-  "AUDIO",
-  "BR",
-  "CANVAS",
-  "HR",
-  "IFRAME",
-  "IMG",
-  "INPUT",
-  "SELECT",
-  "TEXTAREA",
-  "VIDEO",
-]);
+const BADGE_LABEL_MAX_LENGTH = 24;
+const OBSERVED_ATTRIBUTES = ["class", "hidden", "id", "style"];
 
-export interface UseCommentAnchorsOptions {
-  isModeActive: boolean;
-  mainRef: RefObject<HTMLElement | null>;
-  onBadgeSelect: (commentId: number) => void;
-  rawComments: ElementComment[];
-  suppressClickUntilRef?: RefObject<number>;
-  targetSelector: string;
+export interface CommentAnchorBadge {
+  count: number;
+  element: HTMLElement;
+  key: string;
+  label: string;
+  latestCommentId: number;
 }
 
+export interface UseCommentAnchorsOptions {
+  mainRef: RefObject<HTMLElement | null>;
+  rawComments: readonly ElementComment[];
+}
+
+export interface UseCommentAnchorsResult {
+  anchorsByCommentId: ReadonlyMap<number, HTMLElement>;
+  badges: readonly CommentAnchorBadge[];
+}
+
+const EMPTY_RESULT: UseCommentAnchorsResult = {
+  anchorsByCommentId: new Map(),
+  badges: [],
+};
+
 export function useCommentAnchors({
-  isModeActive,
   mainRef,
-  onBadgeSelect,
   rawComments,
-  suppressClickUntilRef,
-  targetSelector,
-}: UseCommentAnchorsOptions): {
-  anchorsByCid: ReadonlyMap<string, HTMLElement>;
-  comments: ElementComment[];
-} {
-  const [anchorsByCid, setAnchorsByCid] = useState<ReadonlyMap<string, HTMLElement>>(
-    () => new Map(),
-  );
-  const [isAnchorsReady, setIsAnchorsReady] = useState(false);
+}: UseCommentAnchorsOptions): UseCommentAnchorsResult {
+  const [domRevision, setDomRevision] = useState(0);
+  const [result, setResult] = useState<UseCommentAnchorsResult>(EMPTY_RESULT);
+  const elementKeysRef = useRef(new WeakMap<HTMLElement, string>());
+  const nextKeyIdRef = useRef(0);
 
-  const cidNextRef = useRef(0);
-  const commentsRef = useRef<ElementComment[]>([]);
-  const onBadgeSelectRef = useRef(onBadgeSelect);
-
-  useEffect(() => {
-    onBadgeSelectRef.current = onBadgeSelect;
-  }, [onBadgeSelect]);
-
-  // DOM 採番・MutationObserver 再配線・main 単位のクリック抑止とバッジ押下ハンドリング
+  // ホスト DOM の変化（要素追加・文字変更・表示切替）を検知して再解決の契機を増やす
   useEffect(() => {
     const main = mainRef.current;
 
@@ -60,110 +46,7 @@ export function useCommentAnchors({
       return;
     }
 
-    let isDisposed = false;
     let rewireTimer: null | ReturnType<typeof setTimeout> = null;
-    const trimmedSelector = targetSelector.trim();
-
-    const collectAnchors = (): Map<string, HTMLElement> => {
-      if (trimmedSelector) {
-        for (const element of main.querySelectorAll(trimmedSelector)) {
-          if (!(element instanceof HTMLElement) || isCommentUiElement(element)) {
-            continue;
-          }
-
-          if ((element.dataset.cid ?? "") === "") {
-            element.dataset.cid = `t${String(cidNextRef.current++)}`;
-          }
-        }
-      }
-
-      const nextAnchors = new Map<string, HTMLElement>();
-
-      for (const element of main.querySelectorAll("*")) {
-        if (!(element instanceof HTMLElement) || isCommentUiElement(element)) {
-          continue;
-        }
-
-        if ((element.dataset.cid ?? "") === "") {
-          element.dataset.cid = `t${String(cidNextRef.current++)}`;
-        }
-
-        if (element.dataset.cid) {
-          nextAnchors.set(element.dataset.cid, element);
-        }
-      }
-
-      return nextAnchors;
-    };
-
-    const assignAnchors = () => {
-      if (isDisposed) {
-        return;
-      }
-
-      const nextAnchors = collectAnchors();
-      setAnchorsByCid(nextAnchors);
-      setIsAnchorsReady(true);
-    };
-
-    const onCaptureClick = (event: MouseEvent) => {
-      if (suppressClickUntilRef && Date.now() < suppressClickUntilRef.current) {
-        event.preventDefault();
-        event.stopPropagation();
-
-        return;
-      }
-
-      const target = event.target;
-
-      if (!(target instanceof Element)) {
-        return;
-      }
-
-      const badge = target.closest<HTMLButtonElement>(".c-badge");
-
-      if (!badge) {
-        return;
-      }
-
-      event.preventDefault();
-      event.stopPropagation();
-
-      const targetCid = badge.dataset.badgeCid ?? "";
-
-      if (!targetCid) {
-        return;
-      }
-
-      let latest: ElementComment | null = null;
-
-      for (const candidate of commentsRef.current) {
-        if (candidate.resolved || candidate.targetId !== targetCid) {
-          continue;
-        }
-
-        if (!latest || candidate.id > latest.id) {
-          latest = candidate;
-        }
-      }
-
-      if (latest) {
-        onBadgeSelectRef.current(latest.id);
-      }
-    };
-
-    main.addEventListener("click", onCaptureClick, { capture: true });
-
-    // DOM 採番だけは即座に行い、state 反映はマイクロタスクで完了させる
-    const initialAnchors = collectAnchors();
-    queueMicrotask(() => {
-      if (isDisposed) {
-        return;
-      }
-
-      setAnchorsByCid(initialAnchors);
-      setIsAnchorsReady(true);
-    });
 
     const observer = new MutationObserver((records) => {
       if (records.every((record) => isIgnorableMutation(record))) {
@@ -176,124 +59,109 @@ export function useCommentAnchors({
 
       rewireTimer = setTimeout(() => {
         rewireTimer = null;
-        assignAnchors();
+        setDomRevision((previous) => previous + 1);
       }, REWIRE_DEBOUNCE_MS);
     });
 
-    observer.observe(main, { childList: true, subtree: true });
+    observer.observe(main, {
+      attributeFilter: OBSERVED_ATTRIBUTES,
+      attributes: true,
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
 
     return () => {
-      isDisposed = true;
-      main.removeEventListener("click", onCaptureClick, true);
-
       if (rewireTimer) {
         clearTimeout(rewireTimer);
       }
 
       observer.disconnect();
-
-      for (const badge of main.querySelectorAll(".c-badge")) {
-        badge.remove();
-      }
-
-      for (const element of main.querySelectorAll(".commentable")) {
-        element.classList.remove("commentable");
-      }
     };
-  }, [mainRef, suppressClickUntilRef, targetSelector]);
+  }, [mainRef]);
 
-  const comments = useMemo(() => {
-    if (!isAnchorsReady) {
-      return rawComments;
-    }
-
-    return reanchorComments(rawComments, anchorsByCid);
-  }, [anchorsByCid, isAnchorsReady, rawComments]);
-
+  // コメント一覧・DOM 変化ごとに CSS セレクタとテキスト補助で対象要素を解決する
   useEffect(() => {
-    commentsRef.current = comments;
-  }, [comments]);
+    const main = mainRef.current;
+    let isDisposed = false;
 
-  // コメントモード中のみ対象要素の右上に吹き出しバッジを配置する
-  useEffect(() => {
-    if (!isAnchorsReady) {
-      return;
-    }
-
-    const openCounts = new Map<string, number>();
-
-    for (const comment of comments) {
-      if (comment.resolved) {
-        continue;
+    queueMicrotask(() => {
+      if (isDisposed) {
+        return;
       }
 
-      openCounts.set(comment.targetId, (openCounts.get(comment.targetId) ?? 0) + 1);
-    }
+      if (!main) {
+        setResult(EMPTY_RESULT);
 
-    for (const [cid, element] of anchorsByCid) {
-      if (isCommentUiElement(element)) {
-        continue;
+        return;
       }
 
-      const count = isModeActive ? (openCounts.get(cid) ?? 0) : 0;
-      let badge = findDirectBadge(element);
+      const anchorsByCommentId = resolveCommentAnchors(main, rawComments);
+      const groups = new Map<HTMLElement, { count: number; latestCommentId: number }>();
 
-      if (count > 0 && canHostBadge(element)) {
-        element.classList.add("commentable");
-
-        if (!badge) {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "c-badge";
-          button.append(createBubbleIcon());
-          element.append(button);
-          badge = button;
+      for (const comment of rawComments) {
+        if (comment.resolved) {
+          continue;
         }
 
-        badge.dataset.badgeCid = cid;
-        badge.setAttribute("aria-label", `コメント ${String(count)}件`);
-      } else {
-        badge?.remove();
-        element.classList.remove("commentable");
+        const element = anchorsByCommentId.get(comment.id);
+
+        if (!element) {
+          continue;
+        }
+
+        const existing = groups.get(element);
+
+        if (existing) {
+          existing.count += 1;
+          existing.latestCommentId = Math.max(existing.latestCommentId, comment.id);
+        } else {
+          groups.set(element, { count: 1, latestCommentId: comment.id });
+        }
       }
-    }
-  }, [anchorsByCid, comments, isAnchorsReady, isModeActive]);
 
-  return { anchorsByCid, comments };
-}
+      const badges: CommentAnchorBadge[] = [];
 
-function canHostBadge(element: HTMLElement): boolean {
-  return !NON_CONTAINER_TAGS.has(element.tagName) && !element.closest("a, button, summary");
-}
+      for (const [element, group] of groups) {
+        let key = elementKeysRef.current.get(element);
 
-function createBubbleIcon(): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("width", "12");
-  svg.setAttribute("height", "12");
-  svg.setAttribute("fill", "currentColor");
-  svg.setAttribute("aria-hidden", "true");
+        if (!key) {
+          nextKeyIdRef.current += 1;
+          key = `anchor-${String(nextKeyIdRef.current)}`;
+          elementKeysRef.current.set(element, key);
+        }
 
-  const path = document.createElementNS(SVG_NS, "path");
-  path.setAttribute("d", BUBBLE_PATH_D);
-  svg.append(path);
+        badges.push({
+          count: group.count,
+          element,
+          key,
+          label: labelForElement(element),
+          latestCommentId: group.latestCommentId,
+        });
+      }
 
-  return svg;
-}
+      setResult({ anchorsByCommentId, badges });
+    });
 
-function findDirectBadge(element: HTMLElement): HTMLElement | null {
-  for (const child of element.children) {
-    if (child instanceof HTMLElement && child.classList.contains("c-badge")) {
-      return child;
-    }
-  }
+    return () => {
+      isDisposed = true;
+    };
+  }, [domRevision, mainRef, rawComments]);
 
-  return null;
+  return result;
 }
 
 function isIgnorableMutation(record: MutationRecord): boolean {
   if (record.target instanceof Element && isCommentUiElement(record.target)) {
     return true;
+  }
+
+  if (record.type === "attributes") {
+    return false;
+  }
+
+  if (record.type === "characterData") {
+    return Boolean(record.target.parentElement && isCommentUiElement(record.target.parentElement));
   }
 
   const nodes = [...record.addedNodes, ...record.removedNodes];
@@ -302,5 +170,16 @@ function isIgnorableMutation(record: MutationRecord): boolean {
     return true;
   }
 
-  return nodes.every((node) => node instanceof HTMLElement && node.classList.contains("c-badge"));
+  return nodes.every((node) => node instanceof Element && isCommentUiElement(node));
+}
+
+function labelForElement(element: HTMLElement): string {
+  const ariaLabel = element.getAttribute("aria-label")?.trim() ?? "";
+  const trimmed = ariaLabel.length > 0 ? ariaLabel : fingerprintOf(element).trim();
+
+  if (trimmed.length <= BADGE_LABEL_MAX_LENGTH) {
+    return trimmed;
+  }
+
+  return `${trimmed.slice(0, BADGE_LABEL_MAX_LENGTH)}…`;
 }
