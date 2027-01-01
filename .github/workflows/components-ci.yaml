@@ -84,7 +84,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.src == 'true'
     permissions:
       contents: read # storybook-test ワークフローの checkout に必要
-    uses: nozomiishii/config/.github/workflows/storybook-test.yaml@b1a8fd07cbda6793bd33a389dc1fe55ea2af0706 # v1.6.0
+    uses: nozomiishii/config/.github/workflows/_storybook-test.yaml@ea02e58f7b88547ced4bf13dafbf5edb5c797186 # v1.8.0
     with:
       working-directory: packages/components
     secrets:
@@ -96,7 +96,7 @@ jobs:
     permissions:
       contents: read # storybook-preview ワークフローの checkout に必要
       pull-requests: write # PR に Storybook のプレビュー URL をコメントするため
-    uses: nozomiishii/config/.github/workflows/storybook-preview.yaml@b1a8fd07cbda6793bd33a389dc1fe55ea2af0706 # v1.6.0
+    uses: nozomiishii/config/.github/workflows/_storybook-preview.yaml@ea02e58f7b88547ced4bf13dafbf5edb5c797186 # v1.8.0
     with:
       working-directory: packages/components
     secrets:
