@@ -17,6 +17,7 @@
     "@nozomiishii/design-tokens": "workspace:*",
     "dompurify": "3.5.2",
     "html-react-parser": "6.1.15",
+    "motion": "15.0.4",
     "tailwind-variants": "4.2.2"
   },
   "devDependencies": {
