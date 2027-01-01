@@ -1,7 +1,6 @@
 name: Components CI
 
 on:
-  workflow_dispatch:
   pull_request:
 
 concurrency:
@@ -25,7 +24,6 @@ jobs:
     steps:
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: changes
-        if: github.event_name == 'pull_request'
         with:
           filters: |
             src:
@@ -43,7 +41,7 @@ jobs:
 
   check:
     needs: changes
-    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.src == 'true'
+    if: needs.changes.outputs.src == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -81,7 +79,7 @@ jobs:
 
   storybook-test:
     needs: changes
-    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.src == 'true'
+    if: needs.changes.outputs.src == 'true'
     permissions:
       contents: read # storybook-test ワークフローの checkout に必要
     uses: nozomiishii/config/.github/workflows/_storybook-test.yaml@7e513a12f1b0d5a7a4f5eeee826d44288fe0bced # v1.9.0
@@ -92,7 +90,7 @@ jobs:
 
   storybook-preview:
     needs: changes
-    if: github.event_name == 'pull_request' && needs.changes.outputs.src == 'true'
+    if: needs.changes.outputs.src == 'true'
     permissions:
       contents: read # storybook-preview ワークフローの checkout に必要
       pull-requests: write # PR に Storybook のプレビュー URL をコメントするため

@@ -1,7 +1,6 @@
 name: Design Tokens CI
 
 on:
-  workflow_dispatch:
   pull_request:
 
 concurrency:
