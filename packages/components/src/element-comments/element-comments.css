@@ -1,4 +1,4 @@
-/* 要素コメントのカスタムアニメーション定義（本体スタイルは Tailwind 側で記述） */
+/* 要素コメントのカスタムアニメーションと DOM 注入バッジのスタイル */
 @theme {
   --animate-ec-focus-pulse: ec-focus-pulse 1.3s ease-in-out 2;
   --animate-ec-context-pop: ec-context-pop 0.18s ease-out;
@@ -23,4 +23,53 @@
     transform: scale(1);
     opacity: 1;
   }
+}
+
+/* ホスト側の任意 DOM 要素へ動的に付与するアンカーとバッジ */
+@layer components {
+  .commentable {
+    position: relative;
+  }
+}
+
+.c-badge {
+  position: absolute;
+  top: -10px;
+  right: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid #fff;
+  border-radius: 9999px;
+  background: #0d99ff;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(26, 23, 24, 0.28);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.c-badge:focus-visible {
+  outline: 2px solid #0d99ff;
+  outline-offset: 2px;
+}
+
+.c-badge svg {
+  flex: none;
+  display: block;
+}
+
+/* 見た目（22px）は維持したままタップ領域を約 44px 四方へ広げる */
+.c-badge::after {
+  content: "";
+  position: absolute;
+  inset: -11px;
+  border-radius: 9999px;
 }
