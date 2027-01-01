@@ -14,9 +14,12 @@ function ShaderShowcase({ animated }: { animated: boolean }) {
   );
 }
 
+// 通常の Storybook 表示ではアニメーションを見せ、Vitest の VRT 撮影時だけ静止フレームで固定する。
+const isTestMode = import.meta.env.MODE === "test";
+
 const meta = preview.meta({
   args: {
-    animated: false,
+    animated: !isTestMode,
   },
   component: ShaderShowcase,
   title: "Shaders",
