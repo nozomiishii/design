@@ -9,8 +9,8 @@ Storybook のサイドバーは、タイポグラフィ・色・アイコン・�
 - `src/shaders/`: WebGL シェーダー描画の共通基盤（`ShaderCanvas`）と虹色シェーダー素材（`IridescentSurface`）、共通 GLSL 部品（`fullscreen.vert`・`palette.glsl`・`fbm.glsl`）。
   - GLSL は `.vert` / `.frag` / `.glsl` ファイルに分離し、`vite-plugin-glsl` で読み込む（共通関数は `.glsl` を `#include` で取り込む）。
   - WebGL が使えない環境向けの CSS フォールバックを使うため、`src/styles.css` を読み込む。
-- `src/element-comments/`: 要素コメントの表示部品（`DateDividedCommentList`・`CommentUnitCard`・`ReplicaPreview`・`CommentContextMenu`・`CommentIsland`）と保存先インターフェース（`ElementCommentsAdapter`）。
-  - HTML レプリカの無害化と React 変換には `dompurify`・`html-react-parser`、コンテキストメニューの配置とフォーカス管理には `@floating-ui/react`、アイランドの物理バネ遷移には `motion` を使う。
+- `src/element-comments/`: 要素コメントの表示部品（`DateDividedCommentList`・`CommentUnitCard`・`ReplicaPreview`・`CommentContextMenu`・`CommentIsland`・`CommentAnchorBadges`）、DOM アンカー基盤（`useCommentAnchors`・`createTargetSelector`・`resolveCommentAnchors`）、保存先インターフェースとメモリ実装（`ElementCommentsAdapter`・`createMemoryElementCommentsAdapter`）。
+  - HTML レプリカの無害化と React 変換には `dompurify`・`html-react-parser`、CSS セレクタ生成には `css-selector-generator`、コンテキストメニューとアンカーバッジの配置には `@floating-ui/react`、アイランドの物理バネ遷移には `motion` を使う。
 - `src/pull-to-refresh/`: 下へ引っ張って最新化するプルトゥリフレッシュ表示（`PullToRefresh`）。
   - 引っ張り判定の `usePullToRefresh` フック・吹き出しの `SpeechBubble` を含む。
   - 画像は `imageSrc` prop で渡す。同梱しているマスコット画像（手を振るアニメーション WebP）を使いたいときは `src/pull-to-refresh/mascot.ts` の `PULL_TO_REFRESH_MASCOT_IMAGE` を渡す。
