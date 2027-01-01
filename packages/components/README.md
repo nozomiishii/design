@@ -1,13 +1,21 @@
 # @nozomiishii/components
 
-複数プロジェクトで共有する UI コンポーネントを育てるパッケージ。現在は未公開（`private: true`）で、Storybook・Vitest ブラウザ VRT・A11y 自動検査の土台と Typography の確認ページから始めている。
+複数プロジェクトで共有する UI コンポーネントを管理するパッケージ。現在は未公開（`private: true`）で、Storybook・Vitest ブラウザ VRT・A11y 自動検査の土台の上で運用している。
+
+## コンポーネント
+
+Storybook のサイドバーは、タイポグラフィ・色・アイコン・シェーダーなどの基礎要素を `/` なしのトップレベル（例: `title: "Typography"`）に置き、通常のコンポーネントは `Components/...` に置いて下に並べる（[main.ts](./.storybook/main.ts) の `storySorts`）。
+
+- `src/pull-to-refresh/`: 下へ引っ張って最新化するプルトゥリフレッシュ表示（`PullToRefresh`）。
+  - 引っ張り判定の `usePullToRefresh` フック・吹き出しの `SpeechBubble` を含む。
+  - 画像は `imageSrc` prop で渡す。同梱しているマスコット画像（手を振るアニメーション WebP）を使いたいときは `src/pull-to-refresh/mascot.ts` の `PULL_TO_REFRESH_MASCOT_IMAGE` を渡す。
 
 ## VRT の運用
 
 Storybook・Vitest・A11y・VRT の共通設定は [@nozomiishii/config の Storybook・Vitest ガイド](https://github.com/nozomiishii/config/blob/main/docs/storybook.ja.md) を使う。
 
 - OS 差でスクリーンショットがずれるため、基準画像（`-screenshots/*.png`）の更新は CI（`Components CI` の `storybook-test` ジョブ）に任せる。
-- ローカルで動作確認のために生成した `-screenshots/` はコミットせず削除する。
+- ローカルで動作確認のために生成・更新した `-screenshots/*.png` はコミットせず元に戻す。
 
 ## Storybook の配信
 
