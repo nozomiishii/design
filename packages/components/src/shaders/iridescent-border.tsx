@@ -6,7 +6,7 @@ import { ShaderCanvas, type ShaderFrameContext, STATIC_FRAME_TIME } from "./shad
 export interface IridescentBorderProps {
   animated?: boolean | undefined;
   className?: string | undefined;
-  // 角丸半径（px）。未指定または負の値のときは短辺の半分（ピル形）になる。
+  // 角丸半径（px）。未指定または負の値のときは短辺の半分のピル形になる。
   radiusPx?: number | undefined;
 }
 
@@ -36,6 +36,8 @@ export function IridescentBorder({
     radiusRef.current = radiusPx;
   }, [radiusPx]);
 
+  // iridescent-border.frag は角丸半径 radiusPx と単位を揃えるため CSS ピクセル基準で距離計算する。
+  // そのため u_size には canvas.width ではなく canvas.clientWidth / clientHeight を渡す。
   const handleDraw = useCallback(
     ({ age, canvas, dpr, gl, isStatic, uniforms }: ShaderFrameContext) => {
       gl.uniform2f(uniforms.u_size ?? null, canvas.clientWidth, canvas.clientHeight);

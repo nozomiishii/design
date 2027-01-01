@@ -92,6 +92,8 @@ export function IridescentFrame({ animated = true, className }: IridescentFrameP
   );
 }
 
+// iridescent-frame.frag は下隅の 50px 角丸や 30px の幅を CSS ピクセル基準で計算するため、
+// u_size には canvas.clientWidth / clientHeight を渡す。
 function drawFrame({ age, canvas, dpr, gl, isStatic, uniforms }: ShaderFrameContext): void {
   gl.uniform2f(uniforms.u_size ?? null, canvas.clientWidth, canvas.clientHeight);
   gl.uniform1f(uniforms.u_dpr ?? null, dpr);

@@ -31,6 +31,8 @@ export function IridescentFill({
     dimmedRef.current = dimmed;
   }, [dimmed]);
 
+  // iridescent-fill.frag は gl_FragCoord.xy / u_size で UV を計算するため、
+  // u_size には描画バッファ解像度（canvas.width, canvas.height）を渡す。
   const handleDraw = useCallback(({ age, canvas, gl, isStatic, uniforms }: ShaderFrameContext) => {
     gl.uniform2f(uniforms.u_size ?? null, canvas.width, canvas.height);
     gl.uniform1f(uniforms.u_time ?? null, isStatic ? STATIC_FRAME_TIME : age);

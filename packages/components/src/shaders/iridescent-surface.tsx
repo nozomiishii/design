@@ -37,6 +37,8 @@ export function IridescentSurface({ animated = true, className }: IridescentSurf
   );
 }
 
+// iridescent-surface.frag は gl_FragCoord.xy / u_size で 0〜1 の UV を計算するため、
+// u_size には描画バッファ解像度（canvas.width, canvas.height）を渡す。
 function drawSurface({ age, canvas, dpr, gl, isStatic, uniforms }: ShaderFrameContext): void {
   gl.uniform2f(uniforms.u_size ?? null, canvas.width, canvas.height);
   gl.uniform1f(uniforms.u_dpr ?? null, dpr);
