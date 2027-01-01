@@ -1,0 +1,92 @@
+/* 要素コメント表示部品のスタイル */
+
+/* レプリカ内要素の青枠と長押しテキスト選択抑止 */
+[data-comment-replica] > * {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  max-width: 100%;
+  border: 2px solid #0d99ff;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+[data-comment-item],
+[data-comment-item] *,
+[data-comment-context-menu],
+[data-comment-context-menu] *,
+[data-comment-replica],
+[data-comment-replica] * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 一覧アイテムの余白とフォーカスハイライト */
+[data-comment-item] {
+  margin: 0 0 40px;
+}
+
+[data-comment-anchor]:last-child [data-comment-item] {
+  margin-bottom: 0;
+}
+
+[data-comment-item][data-focused="true"] {
+  background: rgba(13, 153, 255, 0.09);
+  border-radius: 20px;
+  padding: 10px;
+  margin: -10px -10px 30px;
+  animation: ec-focus-pulse 1.3s ease-in-out 2;
+}
+
+[data-comment-anchor]:last-child [data-comment-item][data-focused="true"] {
+  margin-bottom: -10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-comment-item][data-focused="true"] {
+    animation: none;
+    box-shadow: 0 0 0 2px rgba(13, 153, 255, 0.45);
+  }
+}
+
+@utility ec-replica-box {
+  background-color: #f5f5f3;
+  background-image: radial-gradient(circle, #d8d5ce 1.1px, transparent 1.3px);
+  background-size: 18px 18px;
+  color: #1a1718;
+}
+
+@utility ec-comment-muted {
+  color: #6e6a65;
+  transition: color 260ms ease;
+}
+
+@utility ec-context-pop {
+  transform-origin: center top;
+  animation: ec-context-pop 0.18s ease-out;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes ec-focus-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(13, 153, 255, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(13, 153, 255, 0.16);
+  }
+}
+
+@keyframes ec-context-pop {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
