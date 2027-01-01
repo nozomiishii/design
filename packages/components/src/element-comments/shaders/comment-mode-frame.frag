@@ -10,6 +10,8 @@ uniform float u_dpr;
 uniform float u_time;
 // u_age: 表示開始からの経過秒数。入場直後の強調演出に使い、静止表示時は減衰後の 10.0 を渡す。
 uniform float u_age;
+// u_bottom_radius: CSS ピクセル単位の下隅角丸半径。0.0 のときは四隅とも直角で描く。
+uniform float u_bottom_radius;
 
 #include "../../shaders/fbm.glsl"
 #include "../../shaders/palette.glsl"
@@ -24,10 +26,10 @@ void main() {
   float dyt = size.y - p.y;
   float d = min(min(dxl, dxr), min(dyb, dyt));
 
-  // 下隅だけ半径 50px の端末の角丸に沿わせ、円弧の外側は黒で塗りつぶす。
-  float cornerR = 50.0;
+  // 下隅の角丸半径が指定されているときだけ円弧に沿わせ、外側は透明のまま抜く。
+  float cornerR = min(max(u_bottom_radius, 0.0), min(size.x * 0.5, size.y));
   float cornerS = -1.0;
-  if (p.x < cornerR && p.y < cornerR) {
+  if (cornerR > 0.0 && p.x < cornerR && p.y < cornerR) {
     vec2 cc = vec2(cornerR, cornerR);
     d = cornerR - length(p - cc);
     float th = atan(p.y - cc.y, p.x - cc.x);
@@ -35,7 +37,7 @@ void main() {
     float f = clamp((th2 - 3.14159265) / 1.5707963, 0.0, 1.0);
     float per0 = 2.0 * (size.x + size.y);
     cornerS = mod((per0 - cornerR) + f * (2.0 * cornerR), per0);
-  } else if (p.x > size.x - cornerR && p.y < cornerR) {
+  } else if (cornerR > 0.0 && p.x > size.x - cornerR && p.y < cornerR) {
     vec2 cc = vec2(size.x - cornerR, cornerR);
     d = cornerR - length(p - cc);
     float th = atan(p.y - cc.y, p.x - cc.x);
@@ -43,7 +45,7 @@ void main() {
     float f = clamp((th2 - 4.7123890) / 1.5707963, 0.0, 1.0);
     cornerS = (size.x - cornerR) + f * (2.0 * cornerR);
   }
-  if (d < 0.0) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+  if (d < 0.0) { gl_FragColor = vec4(0.0); return; }
 
   // 入場カーブ: 表示直後 0.4s は動きを止めつつ彩度・不透明度を高く保つ。
   // その後 1.2s かけて decay を 0→1 へ上げ、decay の積分である swayInt で動きの速さを 0→1 へ滑らかに立ち上げる。
