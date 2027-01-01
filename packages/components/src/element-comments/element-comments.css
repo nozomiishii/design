@@ -1,4 +1,4 @@
-/* 要素コメントのカスタムアニメーション定義（本体スタイルは Tailwind 側で記述） */
+/* 要素コメントのカスタムアニメーション・選択状態・WebGL 非対応フォールバック定義 */
 @theme {
   --animate-ec-focus-pulse: ec-focus-pulse 1.3s ease-in-out 2;
   --animate-ec-context-pop: ec-context-pop 0.18s ease-out;
@@ -22,5 +22,40 @@
   to {
     transform: scale(1);
     opacity: 1;
+  }
+}
+
+/* ホスト側 DOM に一時付与する状態クラス */
+body.comment-mode main {
+  cursor: pointer;
+}
+
+.c-selected {
+  outline: 2px solid #0d99ff !important;
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2000px rgba(13, 153, 255, 0.08);
+}
+
+/* WebGL 非対応環境向けの枠・フレーム用 CSS フォールバック（--iridescent-* は shaders.css から参照） */
+@utility ec-iridescent-ring-fallback {
+  border-style: solid;
+  border-color: transparent;
+  background: conic-gradient(from var(--iridescent-angle) at 50% 50%, var(--iridescent-stops))
+    border-box;
+  -webkit-mask:
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter: saturate(1.18) brightness(1.16);
+  animation: iridescent-orbit 14s linear infinite;
+  &[data-animated="false"] {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }

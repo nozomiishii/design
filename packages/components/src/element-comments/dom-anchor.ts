@@ -71,6 +71,14 @@ export function fingerprintOf(element: Element | null): string {
   return source.textContent.replaceAll(/\s+/g, " ").trim().slice(0, FINGERPRINT_MAX_LENGTH);
 }
 
+export function isAnchorableElement(element: HTMLElement): boolean {
+  if (isCommentUiElement(element)) {
+    return false;
+  }
+
+  return !NON_BLOCK_DISPLAYS.has(getComputedStyle(element).display);
+}
+
 export function isCommentUiElement(element: Element): boolean {
   return Boolean(element.closest("[data-comment-ui]"));
 }
@@ -153,14 +161,6 @@ function findDeepestCandidate(
   }
 
   return best;
-}
-
-function isAnchorableElement(element: HTMLElement): boolean {
-  if (isCommentUiElement(element)) {
-    return false;
-  }
-
-  return !NON_BLOCK_DISPLAYS.has(getComputedStyle(element).display);
 }
 
 function normalizeText(text: string): string {
