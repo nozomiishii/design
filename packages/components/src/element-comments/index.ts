@@ -2,6 +2,8 @@ export type { AddElementCommentInput, ElementComment, ElementCommentsAdapter } f
 
 export { CommentContextMenu } from "./comment-context-menu";
 
+export { CommentIsland, type CommentIslandProps } from "./comment-island";
+
 export {
   CommentUnitCard,
   type ContextMenuAnchor,
