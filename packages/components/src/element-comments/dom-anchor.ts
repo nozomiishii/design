@@ -58,10 +58,7 @@ export function fingerprintFromReplica(html: string | undefined): string {
 
   const parsed = new DOMParser().parseFromString(html, "text/html");
 
-  return (parsed.body.textContent || "")
-    .replaceAll(/\s+/g, " ")
-    .trim()
-    .slice(0, FINGERPRINT_MAX_LENGTH);
+  return parsed.body.textContent.replaceAll(/\s+/g, " ").trim().slice(0, FINGERPRINT_MAX_LENGTH);
 }
 
 export function fingerprintOf(element: Element | null): string {
@@ -71,7 +68,7 @@ export function fingerprintOf(element: Element | null): string {
 
   const source = element instanceof HTMLElement ? cleanElementClone(element) : element;
 
-  return (source.textContent || "").replaceAll(/\s+/g, " ").trim().slice(0, FINGERPRINT_MAX_LENGTH);
+  return source.textContent.replaceAll(/\s+/g, " ").trim().slice(0, FINGERPRINT_MAX_LENGTH);
 }
 
 export function isCommentUiElement(element: Element): boolean {
