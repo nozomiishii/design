@@ -22,7 +22,7 @@
     "tailwind-variants": "4.2.2"
   },
   "devDependencies": {
-    "@nozomiishii/config": "1.9.0",
+    "@nozomiishii/config": "1.10.0",
     "@storybook/react-vite": "11.1.2",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.12",
